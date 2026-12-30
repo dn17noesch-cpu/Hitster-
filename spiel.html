@@ -58,6 +58,7 @@ button.code{box-shadow:none;cursor:pointer}
 #status p{text-align:center}
 #score .card{display:flex;justify-content:space-between;align-items:center}#score b{font-size:1.3rem;color:var(--mint)}
 #leave{margin-top:24px;font-weight:500;color:var(--mut)}
+#update{background:#e5383b;color:#fff;box-shadow:0 6px 18px #e5383b55}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -98,7 +99,7 @@ button.code{box-shadow:none;cursor:pointer}
   <h2>Punktestand</h2><div id="score"></div>
   <button id="leave" class="sec">Spiel verlassen</button>
 </div>
-<p class="mut" style="text-align:center;font-size:.75rem">Version 9</p>
+<p class="mut" style="text-align:center;font-size:.75rem">Version 10</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -309,7 +310,7 @@ function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch
 document.addEventListener('click',wake,{once:true});
 $('name').value='';checkNeed();
 /* neue Version? Dann Button zeigen */
-const VERSION=9;
+const VERSION=10;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>location.replace(location.pathname+'?v='+n)}}).catch(()=>{})}
 update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});
