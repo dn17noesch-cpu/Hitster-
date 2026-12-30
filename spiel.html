@@ -37,7 +37,9 @@ h2{font-size:.95rem;color:var(--mut);font-weight:600;margin:24px 0 8px}
 input,select,button{border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 select option{background:var(--bg)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-input[type=checkbox]{accent-color:var(--mint)}
+fieldset input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;padding:0;margin:0;border-radius:8px;border:2px solid var(--mut);background:transparent;display:grid;place-content:center;cursor:pointer}
+fieldset input[type=checkbox]:checked{background:var(--mint);border-color:var(--mint)}
+fieldset input[type=checkbox]:checked::before{content:"";width:6px;height:13px;border:solid #10302a;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 button{background:linear-gradient(100deg,var(--peach),#ff9fbd);color:#2a1730;border:0;box-shadow:0 6px 18px #ff9fbd2e}
 button.sec{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:none}
 button:disabled{box-shadow:none;filter:grayscale(.8)}
