@@ -224,12 +224,6 @@ const say=t=>$('msg').textContent=t;
 function show(){$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
 const card=x=>'<div class="tl"><b>'+x.y+'</b><span>'+esc(x.i)+'<br><span class="mut">'+esc(x.a)+'</span></span></div>';
-/* öffnet das Teilen-Menü des Handys (WhatsApp, Nachrichten, AirDrop, Kopieren …) */
-function shareInvite(){
-  if(!navigator.share)return copyInvite();
-  navigator.share({title:'Hitster Duell',text:'Spiel mit mir Hitster Duell! Raumcode: '+code,url:location.origin+location.pathname})
-    .catch(e=>{if(e.name!=='AbortError')copyInvite()});
-}
 function copyInvite(){
   const text=location.origin+location.pathname+'\nRaumcode: '+code;
   const done=()=>{if($('copied'))$('copied').textContent='✓ Link und Code kopiert'},fail=()=>prompt('Kopieren nicht möglich. Bitte hier markieren und kopieren:',text.replace('\n',' '));
@@ -237,10 +231,9 @@ function copyInvite(){
 }
 function render(){
   const v=view,a=$('audio');
-  $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><button type="button" class="code" id="copy" aria-label="Link und Raumcode kopieren">'+esc(code)+'</button><p class="mut" id="copied" role="status">Antippen, um Link und Code zu kopieren</p><button type="button" id="share">📤 Einladung teilen</button>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
+  $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><button type="button" class="code" id="copy" aria-label="Link und Raumcode kopieren">'+esc(code)+'</button><p class="mut" id="copied" role="status">Antippen, um Link und Code zu kopieren</p>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
   $('head').innerHTML+='<p class="mut">Für eine Karte: '+needText(v.need)+'</p>';
   if($('copy'))$('copy').onclick=copyInvite;
-  if($('share'))$('share').onclick=shareInvite;
   const src=v.hash?'https://p.scdn.co/mp3-preview/'+v.hash+'.mp3':'';
   if(a.dataset.src!==src){a.pause();a.dataset.src=src;if(src)a.src=src}
   $('play').hidden=!src||(v.snd==='host'&&!isHost);
