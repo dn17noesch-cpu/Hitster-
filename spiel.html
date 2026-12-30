@@ -47,6 +47,7 @@ fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radiu
 .tabs{background:#0004;border-radius:20px;padding:5px;gap:5px}.tabs button{margin:0;background:transparent;color:var(--mut);box-shadow:none}
 .tabs button[aria-selected="true"]{background:var(--lilac);color:#1d1440}
 #play{background:var(--mint);color:#10302a;font-size:1.15rem;padding:17px;border-radius:40px;box-shadow:0 8px 24px #8ee8cf33}
+button.code{box-shadow:none;cursor:pointer}
 .code{color:var(--peach);background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:10px 0}
 .big{color:var(--peach)}.ok{color:var(--mint)}.no{color:#ff8fa3}.mut{color:var(--mut)}
 .tl{background:var(--panel);border:0;border-radius:16px;margin:6px 0;padding:10px 14px;align-items:center}.tl b{color:var(--peach)}
@@ -214,10 +215,16 @@ const say=t=>$('msg').textContent=t;
 function show(){$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
 const card=x=>'<div class="tl"><b>'+x.y+'</b><span>'+esc(x.i)+'<br><span class="mut">'+esc(x.a)+'</span></span></div>';
+function copyInvite(){
+  const text=location.origin+location.pathname+'\nRaumcode: '+code;
+  const done=()=>{if($('copied'))$('copied').textContent='✓ Link und Code kopiert'},fail=()=>prompt('Kopieren nicht möglich. Bitte hier markieren und kopieren:',text.replace('\n',' '));
+  navigator.clipboard?navigator.clipboard.writeText(text).then(done,fail):fail();
+}
 function render(){
   const v=view,a=$('audio');
-  $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><div class="code">'+esc(code)+'</div>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
+  $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><button type="button" class="code" id="copy" aria-label="Link und Raumcode kopieren">'+esc(code)+'</button><p class="mut" id="copied" role="status">Antippen, um Link und Code zu kopieren</p>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
   $('head').innerHTML+='<p class="mut">Für eine Karte: '+needText(v.need)+'</p>';
+  if($('copy'))$('copy').onclick=copyInvite;
   const src=v.hash?'https://p.scdn.co/mp3-preview/'+v.hash+'.mp3':'';
   if(a.dataset.src!==src){a.pause();a.dataset.src=src;if(src)a.src=src}
   $('play').hidden=!src||(v.snd==='host'&&!isHost);
