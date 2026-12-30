@@ -32,8 +32,7 @@ fieldset{border:1px solid #3a3a48;border-radius:12px;margin:10px 0;padding:6px 1
     <button type="button" role="tab" id="tab-join" aria-controls="pane-join" aria-selected="false">Beitreten</button>
   </div>
   <div id="pane-new" role="tabpanel" aria-labelledby="tab-new">
-  <label class="mut">Ziel: Karten im Zeitstrahl<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
-  <label class="mut">Musik läuft<select id="snd"><option value="all">auf jedem Gerät</option><option value="host">nur beim Gastgeber</option></select></label>
+  <label class="mut">Ziel: Karten im Zeitstrahl<select id="goal"><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label>
   <fieldset><legend>Was muss man für eine Karte erraten?</legend>
     <label><input type="checkbox" id="need-t"> Titel</label>
     <label><input type="checkbox" id="need-a"> Sänger / Band</label>
@@ -126,7 +125,7 @@ function handle(id,d){
 function host(saved){
   isHost=true;
   code=saved?saved.code:Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
-  G=saved?saved.G:{phase:'lobby',round:0,goal:+$('goal').value,need:picked(),snd:$('snd').value,cur:null,used:[],guesses:{},results:{},winners:null,players:{}};
+  G=saved?saved.G:{phase:'lobby',round:0,goal:+$('goal').value,need:picked(),snd:'host',cur:null,used:[],guesses:{},results:{},winners:null,players:{}};
   if(!saved)G.players[myId]={name:myName(),line:[]};
   say('Verbinde …');openHost();
 }
