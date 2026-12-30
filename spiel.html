@@ -168,7 +168,13 @@ function host(saved){
   if(!saved)G.players[myId]={name:myName(),line:[]};
   say('Verbinde …');openHost();
 }
+/* Server nicht erreichbar: automatisch neu versuchen */
+function netError(e,restart){
+  say('Keine Verbindung zum Server ('+e.type+'). Neuer Versuch …');
+  clearTimeout(retry);retry=setTimeout(()=>{if(!peer||peer.destroyed)restart();else if(peer.disconnected)peer.reconnect()},3000);
+}
 function openHost(){
+  clearTimeout(retry);if(peer&&!peer.destroyed)peer.destroy();
   peer=new Peer(PREFIX+code);
   peer.on('open',()=>{say('');show();sync()});
   peer.on('connection',c=>{
@@ -187,19 +193,19 @@ function openHost(){
   peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed)peer.reconnect()},2000));
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){say('Raum wird wiederhergestellt …');peer.destroy();retry=setTimeout(openHost,3000)}
-    else if(e.type!=='peer-unavailable')say('Verbindungsproblem ('+e.type+'). Internet prüfen und Seite neu laden.');
+    else if(e.type!=='peer-unavailable')netError(e,openHost);
   });
 }
 
 /* ---------- Mitspieler ---------- */
 function join(c){
-  isHost=false;code=c;store.set('client',{code,at:Date.now()});say('Verbinde mit Raum '+code+' …');
+  clearTimeout(retry);if(peer&&!peer.destroyed)peer.destroy();isHost=false;code=c;store.set('client',{code,at:Date.now()});say('Verbinde mit Raum '+code+' …');
   peer=new Peer();
   peer.on('open',connect);
   peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed)peer.reconnect()},2000));
   peer.on('error',e=>{
     if(e.type==='peer-unavailable'){say('Raum nicht gefunden. Code prüfen, der Gastgeber muss die Seite offen haben. Neuer Versuch …');again()}
-    else say('Verbindungsproblem ('+e.type+').');
+    else if(!(conn&&conn.open))netError(e,()=>join(code));
   });
 }
 function connect(){
