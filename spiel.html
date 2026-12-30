@@ -68,8 +68,8 @@ fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radiu
   <label class="mut">Ziel: Karten im Zeitstrahl<select id="goal"><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label>
   <fieldset><legend>Was muss man für eine Karte erraten?</legend>
     <label><input type="checkbox" id="need-t"> Titel</label>
-    <label><input type="checkbox" id="need-a"> Sänger / Band</label>
-    <label><input type="checkbox" id="need-e"> Titel oder Sänger (eins reicht)</label>
+    <label><input type="checkbox" id="need-a"> Interpret</label>
+    <label><input type="checkbox" id="need-e"> Titel oder Interpret (eins reicht)</label>
     <label><input type="checkbox" id="need-z"> Platz im Zeitstrahl</label>
   </fieldset>
   <p id="needhint" class="mut">Wähle mindestens eine Sache aus.</p>
@@ -111,7 +111,7 @@ function artistOk(g,a){const parts=a.split(/,|&| feat\.? | u\. a\.| \/ /i).map(s
 function sorted(ids){return ids.map(i=>SONGS[i]).sort((a,b)=>a.y-b.y)}
 /* Platz k = zwischen Karte k-1 und k; bei gleichem Jahr sind beide Seiten richtig */
 const needOf=n=>n||{e:true,z:true};
-const needText=n=>[n.t&&'Titel',n.a&&'Sänger',n.e&&'Titel oder Sänger',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
+const needText=n=>[n.t&&'Titel',n.a&&'Interpret',n.e&&'Titel oder Interpret',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
 function judge(g,s,line,need){const t=titleOk(g.t,s.i),a=artistOk(g.a,s.a),k=g.p;
   const y=!need.z||line.length===0||(Number.isInteger(k)&&k>=0&&k<=line.length&&(k===0||line[k-1].y<=s.y)&&(k===line.length||s.y<=line[k].y));
   return{t,a,y,win:(!need.t||t)&&(!need.a||a)&&(!need.e||t||a)&&y}}
@@ -229,7 +229,7 @@ function render(){
       if(!n.z){}else if(v.line.length){const L=v.line;z='<h2>Wann kam der Song raus?</h2>'+slot(0,'vor '+L[0].y);
         L.forEach((x,i)=>{z+=card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)})}
       else z='<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
-      h='<form id="f">'+(wt?'<input id="gt" placeholder="Titel" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Sänger / Band" autocomplete="off">':'')+z+'<button>Antwort abgeben</button></form>';
+      h='<form id="f">'+(wt?'<input id="gt" placeholder="Titel" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Interpret" autocomplete="off">':'')+z+'<button>Antwort abgeben</button></form>';
     }
     else if(v.phase==='guess')h='<div class="card">Abgegeben. Warte auf die anderen …</div>';
     $('main').innerHTML=h;
@@ -243,7 +243,7 @@ function render(){
       '<div class="card"><div class="big">'+v.song.y+'</div><b>'+esc(v.song.i)+'</b><br>'+esc(v.song.a)+'</div>'+
       v.players.map(p=>'<div class="card"><b>'+esc(p.name)+'</b> '+(p.res?(p.res.win?'<span class="ok">bekommt die Karte</span>':'<span class="no">keine Karte</span>'):'<span class="mut">keine Antwort</span>')+
       (p.guess?'<div class="mut">'+[(v.need.t||v.need.e)&&esc(p.guess.t||'–'),(v.need.a||v.need.e)&&esc(p.guess.a||'–')].filter(Boolean).join(' · ')+'</div>'+
-      [(v.need.t||v.need.e)&&mark(p.res.t,'Titel'),(v.need.a||v.need.e)&&mark(p.res.a,'Sänger'),v.need.z&&mark(p.res.y,'Zeitstrahl')].filter(Boolean).join(' '):'')+
+      [(v.need.t||v.need.e)&&mark(p.res.t,'Titel'),(v.need.a||v.need.e)&&mark(p.res.a,'Interpret'),v.need.z&&mark(p.res.y,'Zeitstrahl')].filter(Boolean).join(' '):'')+
       (isHost?'<button class="sec" data-o="'+esc(p.id)+'">'+(p.res&&p.res.win?'Karte wegnehmen':'Trotzdem werten')+'</button>':'')+'</div>').join('');
     document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>override(b.dataset.o));
   }
