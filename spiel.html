@@ -155,7 +155,8 @@ body.playing .arm{transform:rotate(24deg)}
   <button id="leave" class="sec">Spiel verlassen</button>
 </div>
 <div id="react" hidden role="group" aria-label="Reaktion senden"></div>
-<p class="mut mid" style="font-size:.75rem">Version 24</p>
+<p class="mut mid"><a href="./" id="home" style="color:var(--mint)">So funktioniert das Spiel</a></p>
+<p class="mut mid" style="font-size:.75rem">Version 25</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -825,7 +826,7 @@ function send(d){d.round=view.round;if(isHost)handle(myId,d);else if(conn&&conn.
 const myName=()=>$('name').value.trim().slice(0,20)||store.get('name')||'Spieler';
 const say=t=>$('msg').textContent=t;
 const needText=n=>[n.t&&'Titel',n.a&&'Interpret',n.e&&'Titel oder Interpret',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
-function show(){$('start').hidden=true;$('game').hidden=false}
+function show(){$('home').hidden=$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
 const DEC=['#ff9fbd','#d6c7ff','#8ee8cf','#ffe27a','#9fd0ff','#ffb38a'];
 const hue=y=>DEC[Math.floor(y/10)%6];
@@ -999,7 +1000,7 @@ if(location.search)history.replaceState(null,'',location.pathname+location.hash)
 const invited=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():'';
 if(invited){tab('join');$('code').value=invited}
 /* neue Version? Dann Button zeigen */
-const VERSION=24;
+const VERSION=25;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())}}).catch(()=>{})}
 update();setInterval(update,30000);

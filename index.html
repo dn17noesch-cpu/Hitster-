@@ -2,38 +2,144 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>
+/* gescannte Musikkarten und Raumcodes landen weiter am richtigen Ort */
+function go(){const h=location.hash;if(/^#[0-9a-f]{40}$/.test(h))location.replace('karte.html'+h);else if(/^#[A-Z0-9]{5}$/.test(h))location.replace('spiel.html'+h)}
+go();addEventListener('hashchange',go);
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Musikkarte</title>
+<title>Song Quiz Party – das Musikquiz für eure Runde</title>
+<meta name="description" content="Song hören, Titel, Interpret und Jahr erraten. Ein Musikquiz für mehrere Handys, direkt im Browser, ohne App und ohne Anmeldung.">
+<meta property="og:title" content="Song Quiz Party"><meta property="og:description" content="Hören, raten, einsortieren. Das Musikquiz für eure Runde.">
+<meta property="og:image" content="https://dn17noesch-cpu.github.io/Hitster-/logo.png"><meta property="og:type" content="website">
+<meta name="theme-color" content="#17142b">
+<link rel="icon" type="image/png" href="logo.png?v=4"><link rel="apple-touch-icon" href="logo-180.png?v=4">
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#111118;color:#fff;font-family:system-ui,sans-serif}
-.disc{width:min(70vw,320px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#111 0 3%,#ff2d95 3% 30%,transparent 30%),conic-gradient(#0000,#fff3 10%,#0000 22%,#0000 50%,#fff3 60%,#0000 72%),repeating-radial-gradient(circle,#000 0 3px,#26262e 4px 5px);animation:spin 2s linear infinite paused}
-.bars{display:flex;gap:6px;height:60px;align-items:flex-end}
-.bars i{width:10px;height:100%;border-radius:4px;background:#00c2ff;transform-origin:bottom;transform:scaleY(.12);animation:beat .8s ease-in-out infinite alternate paused}
-.bars i:nth-child(2n){background:#ffb000;animation-duration:.55s}
-.bars i:nth-child(3n){background:#7b4dff;animation-duration:.95s}
-.on .disc,.on .bars i{animation-play-state:running}
-button{font-size:1.3rem;padding:14px 40px;border:0;border-radius:40px;background:#fff;color:#111}
+:root{--bg:#17142b;--panel:#ffffff0f;--line:#ffffff1f;--text:#f6f1ff;--mut:#b4accf;--peach:#ffb38a;--mint:#8ee8cf;--lilac:#b9a4ff;--rose:#ff9fbd;--gold:#ffe27a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--text);font:17px/1.55 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;background:radial-gradient(70% 700px at 90% 0,#ff8fa338,transparent),radial-gradient(70% 900px at 0 300px,#7c6cff33,transparent)}
+.w{max-width:1080px;margin:auto;padding:0 20px}
+a{color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+header .w{display:flex;align-items:center;gap:12px;padding-top:18px;padding-bottom:18px}
+header b{font-size:1.1rem;margin-right:auto}header img{border-radius:10px;display:block}
+.btn{display:inline-block;font:inherit;font-weight:700;text-decoration:none;text-align:center;border:0;border-radius:18px;padding:14px 24px;cursor:pointer;background:linear-gradient(100deg,var(--peach),var(--rose));color:#2a1730;box-shadow:0 8px 24px #ff9fbd33}
+.btn.s{padding:10px 18px;border-radius:14px}.btn.m{background:var(--mint);color:#10302a;box-shadow:none}
+h1,h2{line-height:1.05;letter-spacing:-.03em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.5rem,7vw,4.6rem);font-weight:800}
+h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:22px}
+h3{margin:0 0 6px;font-size:1.2rem}
+p{margin:0}.mut{color:var(--mut)}
+section{padding:64px 0}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center;padding:36px 20px 56px}
+.hero .lead{font-size:1.2rem;color:var(--mut);margin:20px 0 28px;max-width:34ch}
+.join{display:flex;gap:8px;margin-top:14px;max-width:340px}
+.join input{flex:1;min-width:0;font:inherit;text-transform:uppercase;letter-spacing:.12em;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.join input::placeholder{letter-spacing:0;text-transform:none;color:var(--mut)}
+.join button{font:inherit;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 18px;cursor:pointer}
+/* Proberunde */
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:24px;text-align:center}
+.deck{position:relative;width:min(58vw,250px);aspect-ratio:1;margin:4px auto 18px}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--mint) var(--p,0%),#ffffff14 0)}
+.vinyl{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(from 20deg,#0000,#ffffff2e,#0000 25% 50%,#ffffff2e,#0000 75%),repeating-radial-gradient(circle,#0b0914 0 2px,#221d38 3px 5px);box-shadow:0 14px 40px #0009;animation:spin 3s linear infinite paused}
+.label{position:absolute;inset:32%;border-radius:50%;display:grid;place-content:center;background:linear-gradient(140deg,var(--peach),var(--rose));color:#2a1730;font-weight:800;font-size:1.6rem}
+.arm{position:absolute;right:-6%;top:-3%;width:9%;height:56%;transform-origin:50% 8%;transform:rotate(-6deg);transition:transform .7s}
+.arm::before{content:"";position:absolute;left:38%;top:8%;width:24%;height:88%;border-radius:4px;background:linear-gradient(#efe9ff,#9b92bd)}
+.arm::after{content:"";position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;background:#d9d1f3}
+.on .vinyl{animation-play-state:running}.on .arm{transform:rotate(24deg)}
 @keyframes spin{to{transform:rotate(1turn)}}
-@keyframes beat{to{transform:scaleY(1)}}
+.demo .btn{width:100%}
+.year{font-size:3.2rem;font-weight:800;line-height:1.1;color:var(--peach);font-variant-numeric:tabular-nums;margin-top:12px}
+input[type=range]{width:100%;height:36px;margin:0 0 10px;accent-color:var(--lilac);cursor:pointer}
+#out{min-height:3.2em;margin-top:12px}#out b{color:var(--gold)}
+/* Ablauf */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--c);padding-top:16px}
+.steps li::before{content:counter(s);display:block;font-weight:800;font-size:2.2rem;line-height:1.1;color:var(--c)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px}
+.mode>p{color:var(--mut);margin-bottom:18px}
+.tl{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,transparent),transparent);border-left:5px solid var(--c);border-radius:14px;margin:6px 0;padding:9px 14px}
+.tl b{color:var(--c);font-size:1.25rem;min-width:52px}.tl small{color:var(--mut);display:block;line-height:1.2}
+.slot{border:2px dashed #8ee8cf80;color:var(--mint);border-radius:14px;text-align:center;font-weight:700;padding:8px}
+.rule{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.rule:last-child{border:0}.rule b{color:var(--gold)}
+.ex{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 40px}.ex p{color:var(--mut)}
+.cats{display:grid;gap:12px}.cat{display:grid;grid-template-columns:120px 1fr 48px;gap:14px;align-items:center}
+.cat i{height:26px;border-radius:9px;background:var(--c);width:var(--n)}.cat b{text-align:right;font-variant-numeric:tabular-nums}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:700;font-size:1.08rem}details p{color:var(--mut);margin-top:8px;max-width:65ch}
+.end{text-align:center;padding-bottom:84px}.end h2{margin-bottom:26px}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mut);font-size:.88rem}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:16px}.steps,.modes,.ex{grid-template-columns:1fr}section{padding:46px 0}.hero .btn{width:100%}.join{max-width:none}.cat{grid-template-columns:92px 1fr 40px}}
+@media(prefers-reduced-motion:reduce){.vinyl{animation:none}.arm{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="disc"></div>
-<div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<button id="b">▶ Abspielen</button>
-<p id="m" role="status"></p>
-<audio id="a" preload="auto"></audio>
+<header><div class="w"><img src="logo-180.png" width="40" height="40" alt=""><b>Song Quiz Party</b><a class="btn s" href="spiel.html">Spielen</a></div></header>
+<main>
+<div class="w hero">
+  <div>
+    <h1>Aus welchem Jahr ist der Song?</h1>
+    <p class="lead">Einer spielt die Musik ab, alle raten auf dem eigenen Handy. Ohne App und ohne Anmeldung.</p>
+    <a class="btn" href="spiel.html">Lobby erstellen</a>
+    <form class="join" id="join"><input id="code" maxlength="5" placeholder="Raumcode" aria-label="Raumcode" autocomplete="off" autocapitalize="characters"><button>Beitreten</button></form>
+    <p class="mut" id="jm" role="status"></p>
+  </div>
+  <div class="demo" id="demo">
+    <h3>Proberunde</h3>
+    <div class="deck" aria-hidden="true"><div class="ring" id="ring"></div><div class="vinyl"></div><div class="label" id="label">?</div><div class="arm"></div></div>
+    <button class="btn m" id="play">▶ Song abspielen</button>
+    <div class="year" id="year">1990</div>
+    <input type="range" id="range" min="1950" max="2025" value="1990" aria-label="Dein Tipp für das Jahr">
+    <button class="btn" id="lock">Jahr festlegen</button>
+    <p id="out" role="status" class="mut">Hör rein und schieb den Regler auf dein Jahr.</p>
+  </div>
+</div>
+<section><div class="w"><h2>In einer Minute startklar</h2><ol class="steps">
+  <li style="--c:var(--peach)"><h3>Lobby erstellen</h3><p class="mut">Der Gastgeber wählt Spielmodus und Songs. Auf seinem Gerät läuft die Musik.</p></li>
+  <li style="--c:var(--lilac)"><h3>QR-Code scannen</h3><p class="mut">Alle anderen scannen den Code oder tippen den fünfstelligen Raumcode ein.</p></li>
+  <li style="--c:var(--mint)"><h3>Raten</h3><p class="mut">Jeder tippt für sich. Haben alle abgegeben, wird aufgelöst. Kleine Tippfehler sind erlaubt.</p></li>
+</ol></div></section>
+<section><div class="w"><h2>Zwei Arten zu spielen</h2><div class="modes">
+  <div class="mode"><h3>🎴 Karten</h3><p>Sortiere jeden Song in deinen Zeitstrahl ein. Wer zuerst genug Karten hat, gewinnt.</p>
+    <div class="tl" style="--c:#8ee8cf"><b>1985</b><span>Take on Me<small>a-ha</small></span></div><div class="slot">zwischen 1985 und 1996</div><div class="tl" style="--c:#ffe27a"><b>1996</b><span>Wannabe<small>Spice Girls</small></span></div></div>
+  <div class="mode"><h3>💯 Punkte</h3><p>Je mehr du über den Song weißt, desto mehr Punkte. Am Ende zählt die Summe.</p>
+    <div class="rule">Titel<b>100</b></div><div class="rule">Interpret<b>100</b></div><div class="rule">Jahr, je nach Nähe<b>bis 100</b></div><div class="rule">Alles genau richtig<b>+50</b></div></div>
+</div></div></section>
+<section><div class="w"><h2>Extras für mehr Spannung</h2><div class="ex">
+  <div><h3>💡 Tipps</h3><p>Tausche einen Joker gegen die Anfangsbuchstaben.</p></div>
+  <div><h3>🎲 Doppelt setzen</h3><p>Setz einen Joker und gewinne doppelt. Liegst du daneben, verlierst du etwas.</p></div>
+  <div><h3>✨ Goldrunde</h3><p>In dieser Sonderrunde gibt es eine Karte extra oder doppelte Punkte.</p></div>
+  <div><h3>⚡ Blitzrunde</h3><p>Nur fünf Sekunden Musik. Das muss reichen.</p></div>
+</div><p class="mut" style="margin-top:26px">Alle Extras lassen sich in der Lobby abschalten.</p></div></section>
+<section><div class="w"><h2>450 Songs von 1908 bis 2025</h2><div class="cats"><div class="cat" style="--c:#8ee8cf;--n:100%"><span>Kennt jeder</span><i></i><b>175</b></div><div class="cat" style="--c:#ffb38a;--n:57%"><span>Hitster</span><i></i><b>100</b></div><div class="cat" style="--c:#b9a4ff;--n:57%"><span>90er</span><i></i><b>100</b></div><div class="cat" style="--c:#ffe27a;--n:57%"><span>80er</span><i></i><b>99</b></div></div><p class="mut" style="margin-top:18px">Manche Songs gehören zu zwei Kategorien.</p></div></section>
+<section><div class="w"><h2>Gut zu wissen</h2>
+  <details><summary>Brauche ich ein Spotify-Konto?</summary><p>Nein. Das Spiel nutzt kurze Hörproben, die ohne Anmeldung laufen.</p></details>
+  <details><summary>Müssen alle im selben Raum sein?</summary><p>Am besten ja, denn die Musik läuft nur beim Gastgeber. Auf Distanz klappt es, wenn er den Ton in einem Videoanruf teilt.</p></details>
+  <details><summary>Was passiert, wenn jemand die Verbindung verliert?</summary><p>Das Handy verbindet sich von selbst wieder, die Karten oder Punkte bleiben erhalten. Nur der Gastgeber muss die Seite offen lassen.</p></details>
+  <details><summary>Kann ich allein spielen?</summary><p>Ja. Erstelle eine Lobby und starte ohne Mitspieler.</p></details>
+</div></section>
+<section class="end"><div class="w"><h2>Wer kennt die meisten Songs?</h2><a class="btn" href="spiel.html">Jetzt spielen</a></div></section>
+</main>
+<footer><div class="w">Song Quiz Party ist nicht mit Spotify verbunden. Die Hörproben werden von Spotify-Servern geladen.</div></footer>
+<audio id="a" preload="none"></audio>
 <script>
-const a=document.getElementById('a'),b=document.getElementById('b'),m=document.getElementById('m');
-function load(){
-  const h=location.hash.slice(1);
-  if(/^[0-9a-f]{40}$/.test(h)){a.src='https://p.scdn.co/mp3-preview/'+h+'.mp3';m.textContent='';}
-  else m.textContent='Bitte eine Karte scannen.';
-}
-b.onclick=()=>a.paused?a.play().catch(()=>m.textContent='Diese Hörprobe lässt sich nicht abspielen.'):a.pause();
-a.onplaying=()=>{document.body.classList.add('on');b.textContent='❚❚ Pause';};
-a.onpause=a.onended=a.onwaiting=()=>{document.body.classList.remove('on');b.textContent='▶ Abspielen';};
-onhashchange=load;load();
+const D=[{"i": "Take on Me", "a": "a-ha", "y": 1985, "h": "d1427dd0a300eeccfc53b99a2ebf3c664a67414a"}, {"i": "Wannabe", "a": "Spice Girls", "y": 1996, "h": "4f557870cbdb569a7c99a62df97f71358d3b8da3"}, {"i": "Africa", "a": "TOTO", "y": 1982, "h": "e7321b4ea1af32a9c622bc8ec3adcd0a0bb06b1e"}, {"i": "Bohemian Rhapsody", "a": "Queen", "y": 1975, "h": "a982b29217052045c30d89cf5543a587e4183bd2"}, {"i": "Blinding Lights", "a": "The Weeknd", "y": 2019, "h": "51c08d92815cce4ac2de94a7335a430b81234624"}, {"i": "Mr. Brightside", "a": "The Killers", "y": 2003, "h": "848b1bd5544e82f62f9cfcec65362d0f5369781f"}, {"i": "Wonderwall", "a": "Oasis", "y": 1995, "h": "a983b69e865235e4874c8bb1d6b6f700bdebe5e9"}, {"i": "I'm a Believer", "a": "The Monkees", "y": 1966, "h": "e857d517f4e699a6fb6e0e217192bccfea1aa473"}, {"i": "Johnny B. Goode", "a": "Chuck Berry", "y": 1958, "h": "214ca11106cbcdfe07ccd2d839c67c9b8949a5e2"}, {"i": "Poker Face", "a": "Lady Gaga", "y": 2008, "h": "36abf77572983417d63a3aed8923d00e07167efa"}, {"i": "Uptown Funk", "a": "Mark Ronson, Bruno Mars", "y": 2014, "h": "67ea20051d23a47d74becbe982285c5320dbe577"}, {"i": "Barbie Girl", "a": "Aqua", "y": 1997, "h": "e50666a04ed8364ec8f7cda1c8fe26f516c1da9c"}];
+const $=i=>document.getElementById(i),a=$('a');let order=[],s=null,done=false,sum=0,n=0;
+function next(){if(!order.length)order=D.map((_,i)=>i).sort(()=>Math.random()-.5).filter(i=>D[i]!==s);s=D[order.pop()];done=false;a.pause();a.src='https://p.scdn.co/mp3-preview/'+s.h+'.mp3';$('label').textContent='?';$('lock').textContent='Jahr festlegen';$('range').disabled=false;$('ring').style.setProperty('--p','0%')}
+const start=()=>a.play().catch(e=>{if(e.name!=='AbortError')$('out').textContent='Diese Hörprobe lässt sich gerade nicht abspielen.'});
+$('play').onclick=()=>a.paused?start():a.pause();
+a.onplaying=()=>{$('demo').classList.add('on');$('play').textContent='❚❚ Pause'};
+a.onpause=a.onended=a.onemptied=()=>{$('demo').classList.remove('on');$('play').textContent='▶ Song abspielen'};
+a.ontimeupdate=()=>$('ring').style.setProperty('--p',a.currentTime/(a.duration||30)*100+'%');
+$('range').oninput=()=>$('year').textContent=$('range').value;
+$('lock').onclick=()=>{
+  if(done){next();$('out').textContent='Und dieser hier?';start();return}
+  const d=Math.abs($('range').value-s.y),p=d===0?100:d===1?75:d<=3?50:d<=5?25:0;done=true;sum+=p;n++;
+  $('label').textContent=s.y;$('range').disabled=true;$('lock').textContent='Nächster Song';
+  $('out').replaceChildren(s.i+' – '+s.a+', '+s.y+'. ',Object.assign(document.createElement('b'),{textContent:d?d+(d===1?' Jahr':' Jahre')+' daneben: '+p+' Punkte.':'Volltreffer: 100 Punkte!'}),n>1?' Gesamt: '+sum+' aus '+n+' Songs.':'');
+};
+$('join').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(c))location.href='spiel.html#'+c;else{$('jm').textContent='Der Raumcode hat fünf Zeichen.';$('code').focus()}};
+next();$('range').value=1990;
 </script>
 </body>
 </html>
