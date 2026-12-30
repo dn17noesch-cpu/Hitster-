@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song Quiz Party</title>
+<link rel="icon" type="image/png" href="logo.png?v=4">
+<link rel="apple-touch-icon" href="logo-180.png?v=4">
+<meta name="apple-mobile-web-app-title" content="Song Quiz Party">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111118;color:#fff;font:16px/1.4 system-ui,sans-serif;padding:16px;max-width:520px;margin-inline:auto}
+h1{margin:4px 0 16px;font-size:1.7rem}h2{font-size:1.1rem;margin:22px 0 8px}
+input,select,button{font:inherit;width:100%;padding:13px;margin:5px 0;border-radius:12px;border:1px solid #3a3a48;background:#1c1c26;color:#fff}
+button{background:#fff;color:#111;font-weight:700;border:0}
+button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
+.code{font-size:2.4rem;font-weight:800;letter-spacing:.25em;text-align:center}
+.card{background:#1c1c26;border-radius:14px;padding:12px 14px;margin:8px 0}
+.tl{display:flex;gap:14px;border-left:3px solid #00c2ff;margin-left:8px;padding:8px 0 8px 14px}
+.tl b{color:#ffb000;font-size:1.25rem;min-width:56px}
+.ok{color:#3ddc84}.no{color:#ff5c7a}.mut{color:#a5a5b5;font-size:.9rem}
+.big{font-size:3rem;font-weight:800;color:#ff2d95;text-align:center;line-height:1.1}
+.slot{background:transparent;color:#00c2ff;border:2px dashed #00c2ff;padding:10px}.slot.on{background:#00c2ff;color:#111;border-style:solid}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:#2a2a36;color:#a5a5b5}.tabs button[aria-selected="true"]{background:#00c2ff;color:#111}
+fieldset{border:1px solid #3a3a48;border-radius:12px;margin:10px 0;padding:6px 12px}fieldset label{display:flex;align-items:center;gap:10px;padding:8px 0}fieldset input{width:22px;height:22px;margin:0;flex:none}
+/* Lo-Fi-Nacht: Indigo, Pfirsich, Mint */
+:root{--bg:#17142b;--panel:#ffffff0f;--line:#ffffff1f;--text:#f6f1ff;--mut:#b4accf;--peach:#ffb38a;--mint:#8ee8cf;--lilac:#b9a4ff;color-scheme:dark}
+html{background:var(--bg)}
+body{background:radial-gradient(90% 50% at 100% 0,#ff8fa336,transparent),radial-gradient(90% 60% at 0 35%,#7c6cff38,transparent),var(--bg);background-attachment:fixed;color:var(--text);min-height:100vh;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;padding:18px 16px 40px}
+h1{display:flex;align-items:center;gap:14px;font-size:1.6rem;letter-spacing:-.02em;margin:0 0 18px}
+h1 small{display:block;font-size:.8rem;font-weight:500;color:var(--mut);letter-spacing:0}
+.disc{width:54px;height:54px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 3px,var(--peach) 4px 11px,transparent 12px),conic-gradient(from 20deg,#0000,#ffffff30,#0000 25% 50%,#ffffff30,#0000 75%),repeating-radial-gradient(circle,#0b0914 0 2px,#221d38 3px 4px);box-shadow:0 6px 18px #0007;animation:spin 3s linear infinite paused}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;margin-left:auto}
+.eq i{width:4px;height:100%;border-radius:4px;background:linear-gradient(var(--peach),var(--lilac));transform-origin:bottom;transform:scaleY(.25);animation:eq .9s ease-in-out infinite alternate paused}
+.eq i:nth-child(2){animation-delay:-.6s}.eq i:nth-child(3){animation-delay:-.2s}.eq i:nth-child(4){animation-delay:-.8s}.eq i:nth-child(5){animation-delay:-.4s}
+body.playing .disc,body.playing .eq i{animation-play-state:running}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes eq{to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.disc,.eq i{animation:none}}
+h2{font-size:.95rem;color:var(--mut);font-weight:600;margin:24px 0 8px}
+input,select,button{border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+select option{background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+fieldset input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;padding:0;margin:0;border-radius:8px;border:2px solid var(--mut);background:transparent;display:grid;place-content:center;cursor:pointer}
+fieldset input[type=checkbox]:checked{background:var(--mint);border-color:var(--mint)}
+fieldset input[type=checkbox]:checked::before{content:"";width:6px;height:13px;border:solid #10302a;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+button{background:linear-gradient(100deg,var(--peach),#ff9fbd);color:#2a1730;border:0;box-shadow:0 6px 18px #ff9fbd2e}
+button.sec{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:none}
+button:disabled{box-shadow:none;filter:grayscale(.8)}
+fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.tabs{background:#0004;border-radius:20px;padding:5px;gap:5px}.tabs button{margin:0;background:transparent;color:var(--mut);box-shadow:none}
+.tabs button[aria-selected="true"]{background:var(--lilac);color:#1d1440}
+#play{background:var(--mint);color:#10302a;font-size:1.15rem;padding:17px;border-radius:40px;box-shadow:0 8px 24px #8ee8cf33}
+button.code{box-shadow:none;cursor:pointer}
+.code{color:var(--peach);background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:10px 0}
+.big{color:var(--peach)}.ok{color:var(--mint)}.no{color:#ff8fa3}.mut{color:var(--mut)}
+.tl{background:var(--panel);border:0;border-radius:16px;margin:6px 0;padding:10px 14px;align-items:center}.tl b{color:var(--peach)}
+.slot{background:transparent;color:var(--mint);border:2px dashed #8ee8cf80;box-shadow:none}.slot.on{background:var(--mint);color:#10302a}
+#status p{text-align:center}
+#score .card{display:flex;justify-content:space-between;align-items:center}#score b{font-size:1.3rem;color:var(--mint)}
+#leave{margin-top:24px;font-weight:500;color:var(--mut)}
+#update{background:#e5383b;color:#fff;box-shadow:0 6px 18px #e5383b55}
+#party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+#party i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+#party .disc{position:absolute;left:50%;top:40%;width:170px;height:170px;margin:-85px;animation:pop 3.4s ease forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{0%{transform:scale(0) rotate(0);opacity:0}20%{transform:scale(1.2) rotate(200deg);opacity:1}35%{transform:scale(1) rotate(320deg)}80%{transform:scale(1) rotate(900deg);opacity:1}100%{transform:scale(.6) rotate(1100deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#party{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1><span class="disc" aria-hidden="true"></span><span>Song Quiz Party<small>Hören, raten, einsortieren</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
+<button type="button" id="update" hidden>🔄 Neue Version – jetzt aktualisieren</button>
+<div id="start">
+  <input id="name" placeholder="Dein Name" maxlength="20" autocomplete="off">
+  <p id="namehint" class="mut">Gib zuerst deinen Namen ein.</p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-new" aria-controls="pane-new" aria-selected="true">Lobby erstellen</button>
+    <button type="button" role="tab" id="tab-join" aria-controls="pane-join" aria-selected="false">Beitreten</button>
+  </div>
+  <div id="pane-new" role="tabpanel" aria-labelledby="tab-new">
+  <label class="mut">Wie viele Karten braucht man zum Gewinnen? (1–50)<input id="goal" type="number" inputmode="numeric" min="1" max="50" step="1" value="5"></label>
+  <fieldset><legend>Was muss man für eine Karte erraten?</legend>
+    <label><input type="checkbox" id="need-t"> Titel</label>
+    <label><input type="checkbox" id="need-a"> Interpret</label>
+    <label><input type="checkbox" id="need-e"> Titel oder Interpret (eins reicht)</label>
+    <label><input type="checkbox" id="need-z"> Platz im Zeitstrahl</label>
+  </fieldset>
+  <p id="needhint" class="mut">Wähle mindestens eine Sache aus.</p>
+  <button id="create">Raum eröffnen</button>
+  </div>
+  <div id="pane-join" role="tabpanel" aria-labelledby="tab-join" hidden>
+  <input id="code" placeholder="Raumcode" maxlength="5" autocomplete="off" autocapitalize="characters">
+  <button id="join">Beitreten</button>
+  </div>
+</div>
+<p id="msg" class="mut" role="status"></p>
+<div id="game" hidden>
+  <div id="head"></div>
+  <button id="play" hidden>▶ Song abspielen</button>
+  <div id="main"></div>
+  <div id="status"></div>
+  <div id="ctrl"></div>
+  <h2 id="lineh">Dein Zeitstrahl</h2><div id="line"></div>
+  <h2>Punktestand</h2><div id="score"></div>
+  <button id="leave" class="sec">Spiel verlassen</button>
+</div>
+<p class="mut" style="text-align:center;font-size:.75rem">Version 21</p>
+<audio id="audio" preload="auto"></audio>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const SONGS=[{"i":"More Than a Feeling","a":"Boston","y":1976,"h":"4e8704349932ecb754e3c03cdf3b1563309627a0"},{"i":"Major Tom (...völlig losgelöst)","a":"Peter Schilling","y":1982,"h":"62aa3c1d8985ab7c7141d53373026bebf03646c9"},{"i":"The Twist","a":"Chubby Checker","y":1960,"h":"3dcc4b94d6ad31474aceceed3bb5b026fbd8b870"},{"i":"MONTERO (Call Me By Your Name)","a":"Lil Nas X","y":2021,"h":"8e15d9d90965a3f36a9174af1d3c62a5ea6b551f"},{"i":"Dance Monkey","a":"Tones And I","y":2019,"h":"b4073905b9e6c7899b538cccced85f412d7d46cd"},{"i":"Informer","a":"Snow","y":1992,"h":"f705b8603537cdfc8d572ecea841b041cae4f6c5"},{"i":"Why","a":"Annie Lennox","y":1992,"h":"1beee801b97dcd53a89e341c4a432e75310c6df5"},{"i":"Mama","a":"Heintje","y":1967,"h":"59d9104715b509630c00b2dda4b1570e064d4c94"},{"i":"Nah Neh Nah","a":"Vaya Con Dios","y":1990,"h":"005d8fe937c474f8223cd56b65ef625388cafe24"},{"i":"Holding Back the Years","a":"Simply Red","y":1985,"h":"47922f8bc535c85a3f637ac0c3b4adc28b6602b7"},{"i":"All That She Wants","a":"Ace of Base","y":1992,"h":"eef43d18f73d83ff358852d874dd564f55e86932"},{"i":"Verdammt ich lieb dich","a":"Matthias Reim","y":1990,"h":"a3eff4dbeff23c768ad32b7c13bf0161e4f3ec1f"},{"i":"Ohne Benzin","a":"Domiziana","y":2022,"h":"e40e22ca617537a02593e1c5a5559488eb08bd98"},{"i":"Lollipop","a":"The Chordettes","y":1958,"h":"5b984043645c6f4bf026a0e711fe49850f11ec91"},{"i":"Remedy","a":"Leony","y":2022,"h":"7624b20324fab837377eda326473057c87694077"},{"i":"You're So Vain","a":"Carly Simon","y":1972,"h":"f4a1b79744edc4652f60e676e77193b4bf1e9528"},{"i":"Lemonade","a":"Internet Money, Gunna, Don Toliver, NAV","y":2020,"h":"2c70ae554b0019f3780af30177c211e40aea0512"},{"i":"Più bella cosa","a":"Eros Ramazzotti","y":1996,"h":"e1d437e14460a85002e2e89821330115c051c2e3"},{"i":"Tage wie diese","a":"Die Toten Hosen","y":2012,"h":"20c00412957d6c3696571f546acfa9045dc59e7a"},{"i":"Siebzehn Jahr, blondes Haar","a":"Udo Jürgens","y":1965,"h":"c8183f6b6de49d3526ddd64d20a9839aff079b3a"},{"i":"Volare (Nel Blu di Pinto di Blu)","a":"Gipsy Kings","y":1989,"h":"fdeb36ea7a57e3bca57b3f7d05402e0d67f4d9bd"},{"i":"Don't Go","a":"Yazoo","y":1982,"h":"459dcee22c84c6e4ce059bba3b62e7b3f093169f"},{"i":"I Wanna Dance with Somebody","a":"Whitney Houston","y":1987,"h":"6d13b049b24af1bef77aa4d366c088c316ca1b65"},{"i":"Maneater","a":"Daryl Hall & John Oates","y":1982,"h":"d689e007e59681c1520d7492aa605e3e5073661d"},{"i":"Dancing in the Moonlight","a":"Toploader","y":2000,"h":"6d259dc3c9bc978297f609514799792ab6d76eb3"},{"i":"I Got You Babe","a":"Sonny & Cher","y":1965,"h":"1e52d6a2eb5c2ea6a74c6faf5b29849f01ff58f8"},{"i":"Piano Man","a":"Billy Joel","y":1973,"h":"b79464b025a95acc2efca98b4f04939f229b7e13"},{"i":"Lady (Hear Me Tonight)","a":"Modjo","y":2000,"h":"d1053e9ae7c7008a0d4755241204ed5019616ce0"},{"i":"The Best","a":"Tina Turner","y":1989,"h":"72ecae1737bc2e5e3cb7239966d5d9a6082b03b2"},{"i":"Hey, Soul Sister","a":"Train","y":2009,"h":"518c823cf0f8b862bed0fa45e34cc63db5ea58e4"},{"i":"Guajira Guantanamera","a":"Joseito Fernández","y":1929,"h":"801588d9a5abd32485509391a3e8359f73beb7b6"},{"i":"Water","a":"Tyla","y":2023,"h":"92479d43666b31ca72b7e2a4fad74568f98ee41e"},{"i":"All About That Bass","a":"Meghan Trainor","y":2014,"h":"b1c8b7852d553e5ebe39840e3bd2b9de96152ec0"},{"i":"Über sieben Brücken musst du gehn","a":"Karat","y":1978,"h":"f76a5d82f40be19b58e95f29ebdcc9931068da8d"},{"i":"I'm a Believer","a":"The Monkees","y":1966,"h":"e857d517f4e699a6fb6e0e217192bccfea1aa473"},{"i":"Valerie","a":"Mark Ronson feat. Amy Winehouse","y":2007,"h":"7c1f773fee487c3fdc15fd8b0ee6a3a388b341d3"},{"i":"Killing Me Softly With His Song","a":"Fugees","y":1996,"h":"7a931688bc452843a89fbd4d83fe2986a95c182e"},{"i":"In the Summertime","a":"Mungo Jerry","y":1970,"h":"ff172bb52c90828fda4a98a10e81ce89aa3ced58"},{"i":"Happy","a":"Pharrell Williams","y":2013,"h":"5faf8a082e1cb3f18c10cc6aa85eeca1c7014263"},{"i":"Oops!...I Did It Again","a":"Britney Spears","y":2000,"h":"66a5cf0f69b1bb1e8930821881b71756151c5f68"},{"i":"All of Me","a":"John Legend","y":2013,"h":"ebf0e42b2eb2acb22639c23b74d49f07038e5887"},{"i":"Forever Young","a":"Alphaville","y":1984,"h":"715c3b3b956d769f21ce4e43ede766fce7cd31fe"},{"i":"La donna è mobile (Rigoletto)","a":"Enrico Caruso","y":1908,"h":"45bdc606154d82ca0ce0a2b425fa01b0e5d4b0bd"},{"i":"Belly Dancer","a":"Imanbek & BYOR","y":2022,"h":"f7529046d0516e62ea70dc2bc2b97f1c23f296aa"},{"i":"What Is Love","a":"Haddaway","y":1993,"h":"c277f1ad35d5d13a49d602cd89ce928d3f1a01cd"},{"i":"Vom selben Stern","a":"Ich + Ich","y":2007,"h":"9f68e4493a8f735a315110d1c16a0fbefd7b811c"},{"i":"In the Mood","a":"Glenn Miller","y":1939,"h":"e76cb3b9030414ca5fc9b867c691fe8db728363e"},{"i":"König von Deutschland","a":"Rio Reiser","y":1986,"h":"a7c760246b3fd558cebfeec8560575b6c2cbabd4"},{"i":"Nachts wach","a":"Miksu / Macloud, makko","y":2023,"h":"0376af33e0afbd5baf3902951053a4c2add7827a"},{"i":"Return of the Mack","a":"Mark Morrison","y":1996,"h":"456989fb9b32c4525f0668676ad5067d20479b4a"},{"i":"death bed (coffee for your head)","a":"Powfu feat. beabadoobee","y":2020,"h":"e88548073883ae36ba42ee5f1d1096568e417737"},{"i":"Wonderwall","a":"Oasis","y":1995,"h":"5c8cdfb43b6e9aa9b1914f41ee6349cda23cbf77"},{"i":"Wahnsinn","a":"Wolfgang Petry","y":1983,"h":"ac11204d445e87408a77ecbc6a1ec9ca2b5ade93"},{"i":"Das Boot","a":"U96","y":1991,"h":"82edfc910cd0b6766bf9243f127b98fe08e3004c"},{"i":"Manic Monday","a":"The Bangles","y":1986,"h":"7ea23047c974dd1a400bcf6813127f0ad6add983"},{"i":"Space Oddity","a":"David Bowie","y":1969,"h":"0d750d29728f6f600f69762d8c7b80b695a02048"},{"i":"MIEF! (Nimm mich jetzt, auch wenn ich stinke)","a":"Die Doofen","y":1995,"h":"817f42971b9b4c5d3e57b59b4e9181f7d919366d"},{"i":"Unterwegs","a":"KITSCHKRIEG, Jamule","y":2020,"h":"fb1ca0df045f6fbe050226a05b9a1d694b1728eb"},{"i":"Believe","a":"Cher","y":1998,"h":"4d1118af5a493275e5c7522aaa26faa34b72d828"},{"i":"When a Man Loves a Woman","a":"Percy Sledge","y":1966,"h":"59f1877a0699ee5d1601f07dde06b9d2f3339ba7"},{"i":"Nur noch kurz die Welt retten","a":"Tim Bendzko","y":2011,"h":"0863ec27342b713573bd6757089d2f216231dc90"},{"i":"Smalltown Boy","a":"Bronski Beat","y":1984,"h":"08b4918efd23294b185b5844ac44ac1e65ed9018"},{"i":"Jump Around","a":"House Of Pain","y":1992,"h":"57d3b70247ac692c41dbf343903df6ce861eec52"},{"i":"Don't Stop Believin'","a":"Journey","y":1981,"h":"a67d5e362ce395391e0a9dadb0dd26b2cc56baec"},{"i":"The Boy Is Mine","a":"Brandy & Monica","y":1998,"h":"5634b0d8556704d10618540c8b86f2721ca6a04d"},{"i":"It's a Heartache","a":"Bonnie Tyler","y":1977,"h":"89ed145b9baf62d6b358d76e211c83180fce0e27"},{"i":"Do Wah Diddy Diddy","a":"Manfred Mann","y":1964,"h":"4299850bf0a1b77c14df3476af0d5efe89a8a991"},{"i":"DtMF","a":"Bad Bunny","y":2025,"h":"e41ce6b82410d81c08baacca2a7169e5ace4287d"},{"i":"Jailhouse Rock","a":"Elvis Presley","y":1957,"h":"486852b4a04fc9287ee850344ee03ffeb190fb3c"},{"i":"Komet","a":"Udo Lindenberg & Apache 207","y":2023,"h":"0eedb25e1d43853867613eb0eefe06061760bb6a"},{"i":"All I Have to Do Is Dream","a":"The Everly Brothers","y":1958,"h":"52af526679dde2ec1b9f48df3c3dee611b2ab871"},{"i":"Drei Uhr Nachts","a":"Mark Forster & LEA","y":2022,"h":"ea667a5b4ff59a58842a06a494856f12147eb61a"},{"i":"I Love It","a":"Icona Pop feat. Charli XCX","y":2012,"h":"de22027cab222b925207856690042c0ddd3c86af"},{"i":"Whole Lotta Love","a":"Led Zeppelin","y":1969,"h":"89f3dc45265602fa874c23d638538af0f2c6b56a"},{"i":"Cheap Thrills","a":"Sia","y":2016,"h":"c3bde63f7d5847c1c7d7125b454ce407c0a3014b"},{"i":"(I've Had) The Time of My Life","a":"Bill Medley & Jennifer Warnes","y":1987,"h":"01d9f487abc3b441708ddab4b809284f2b41059c"},{"i":"The Ketchup Song (Aserejé)","a":"Las Ketchup","y":2002,"h":"2d8f8773d6efa9d960ddc3cf6d2137c8b76056b2"},{"i":"Fast Car","a":"Tracy Chapman","y":1988,"h":"ce0d4429f7d48e488e464ecf03a690ada14da02c"},{"i":"Never Ending Story","a":"Limahl","y":1984,"h":"6dbbec1f28f1786da581e31116f5ec5b39526032"},{"i":"Haus am See","a":"Peter Fox","y":2008,"h":"0c66d579fdc61d4df21a1c220bd680c7a76396ab"},{"i":"Cotton Eye Joe","a":"Rednex","y":1994,"h":"005ec310693f4013c39e552bd1bf6736e0d81b4f"},{"i":"Joyride","a":"Roxette","y":1991,"h":"699166a1d3006c60b9190e4623b96835d07d8bd1"},{"i":"Rock Me Amadeus","a":"Falco","y":1985,"h":"b8db4f16581aae1e8718656b5dee69d24c2ba1c2"},{"i":"Fallin'","a":"Alicia Keys","y":2001,"h":"79526addc56f4ca7b29c73df65d063b7a026a46b"},{"i":"Pack die Badehose ein","a":"Cornelia Froboess","y":1951,"h":"933cadd32bbda2381a1f50f7feb6947090c63164"},{"i":"The Loco-Motion","a":"Little Eva","y":1962,"h":"32aa78d0b17bc44b909a8d52206a01cf969dd73c"},{"i":"tau mich auf","a":"Zartmann","y":2024,"h":"0af1f205bfb0f5d7fb8545857caef1d196e2c790"},{"i":"Adore You","a":"Harry Styles","y":2019,"h":"81498ea28f7c8842c8c4d3e843356f079033b276"},{"i":"Blue Bayou","a":"Linda Ronstadt","y":1977,"h":"770acce4f374d75b8462602ae70e268338090ba5"},{"i":"Strangers","a":"Kenya Grace","y":2023,"h":"e2edee06333f9c82e80a6c8a8a5fac500be51f5b"},{"i":"Praise You","a":"Fatboy Slim","y":1998,"h":"2d10ac036eb72bdd01633a40cba076119be6d86a"},{"i":"Beinhart","a":"Torfrock","y":1990,"h":"10e04fb5b7fb70185b8a8d39402c0a0241481851"},{"i":"Lola","a":"The Kinks","y":1970,"h":"f94cad9e017ec344d390fe1d9c0c6034abbda35f"},{"i":"Autobahn","a":"Kraftwerk","y":1974,"h":"de8b9a29d1b98a79d2dbd2ee820772aa75c986e8"},{"i":"Purple Rain","a":"Prince","y":1984,"h":"81bd92ac70dc7b6dd32aabfb186fe67857147834"},{"i":"Orinoco Flow","a":"Enya","y":1988,"h":"cd03ce477206444461b3a338b7b37f0094edc4df"},{"i":"These Boots Are Made for Walkin'","a":"Nancy Sinatra","y":1966,"h":"6bced83a2004e929f33d11288b333911a548f23d"},{"i":"Wind of Change","a":"Scorpions","y":1990,"h":"9e59b15ddc3c736cbc7a3d0367c327e3de6c73bf"},{"i":"My Heart Will Go On","a":"Céline Dion","y":1997,"h":"68c13229ec9b1b4a5ea580e801061fd7791857c4"},{"i":"Just Give Me a Reason","a":"P!nk feat. Nate Ruess","y":2012,"h":"8f4f290fa153a0235bd689140a17c89063095f15"},{"i":"Nothing Compares 2 U","a":"Sinéad O'Connor","y":1990,"h":"fa35b1b15254a5fc47426e720d7a1b9e8c0bf6d7"},{"i":"Ein Bett im Kornfeld","a":"Jürgen Drews","y":1976,"h":"9c199b0b14846f4169095755deba7e046b923606"},{"i":"Wann wird's mal wieder richtig Sommer","a":"Rudi Carrell","y":1975,"h":"41782ccd192bcc9ba26454026c2a04a8620c4e7c"},{"i":"I Can Help","a":"Billy Swan","y":1974,"h":"67f2ad8777cf571495bea2e50aa64cf7d911a1e5"},{"i":"Das Beste","a":"Silbermond","y":2006,"h":"3866637694b816d13a06ca3587f51715dc94b2d8"},{"i":"Under the Bridge","a":"Red Hot Chili Peppers","y":1991,"h":"46b0229c06712c5b5e143724c0617e51a9b6e432"},{"i":"Whatcha Say","a":"Jason Derulo","y":2009,"h":"c38e8cf655b1b4ffe8d31d340dc9675f91e43f3b"},{"i":"Dragostea din tei","a":"O-Zone","y":2003,"h":"80e9ea6cd288991bd8d8cdbfb79ed17d10061ee2"},{"i":"Congratulations","a":"Cliff Richard","y":1968,"h":"22b96b494cd88eecccfb094a39d6ed1751bac18f"},{"i":"Sing Hallelujah!","a":"Dr. Alban","y":1992,"h":"7a3d1affa0fbca517e889c126a9a9bc5ffe3bfb6"},{"i":"Savage Love","a":"Jawsh 685 & Jason Derulo","y":2020,"h":"70e9427cbf64fb1d8520366219ec79ff41d5b0a1"},{"i":"Feel It Still","a":"Portugal. The Man","y":2017,"h":"47e41f47a7627e34bf34d039b32b9774b9b88768"},{"i":"Call on Me","a":"Eric Prydz","y":2004,"h":"31bc0a16df83fa78aa422068e79d2aa960ac3249"},{"i":"Dancing in the Dark","a":"Bruce Springsteen","y":1984,"h":"31ab1d6af09bcc1beae06723c423a8edd48e0d8c"},{"i":"La Bamba","a":"Ritchie Valens","y":1958,"h":"b460e782da73afa26d3882db0cfb052e7cfe9947"},{"i":"Warum?","a":"Tic Tac Toe","y":1997,"h":"23bea921058078fcd85c5ad58a9c40fac2972cef"},{"i":"Lambada","a":"Kaoma","y":1989,"h":"57fe5b7279dee232f32f364511785d432f633cc6"},{"i":"Gettin' Jiggy Wit It","a":"Will Smith","y":1997,"h":"c16a2bdebb583a5af11ab642f7411b87e8f7f396"},{"i":"Genie in a Bottle","a":"Christina Aguilera","y":1999,"h":"06d1b4ae1b631b29bbfd8b9a66a37f18dd73713a"},{"i":"Day-O (The Banana Boat Song)","a":"Harry Belafonte","y":1956,"h":"2124b8785b69e5a6114f2c7c8dcee97c6ae41b0b"},{"i":"Herz an Herz","a":"Blümchen","y":1995,"h":"b472e99f90fa6adccc9c4d9ec51d948526a0b423"},{"i":"Alles nur geklaut","a":"Die Prinzen","y":1993,"h":"1bfe9d2bba11a4cad3d73e2f48a6660ebb380b60"},{"i":"How You Remind Me","a":"Nickelback","y":2001,"h":"94fd201045f5b682935957a8206075638dc4622d"},{"i":"Can't Hold Us","a":"Macklemore & Ryan Lewis feat. Ray Dalton","y":2011,"h":"989bcb16f82e4cfcbfebdf8cf0dd91abe86c84d1"},{"i":"Numb / Encore","a":"Jay-Z & Linkin Park","y":2004,"h":"97112e650b25718db2d84b7fdaf033758dc40c37"},{"i":"Gimme Hope Jo'anna","a":"Eddy Grant","y":1988,"h":"bb19e8b16d58c4e0a4b90353f2571660adc7edcf"},{"i":"She Drives Me Crazy","a":"Fine Young Cannibals","y":1988,"h":"f884c44e079a100d543b120f52b89ec0075a5475"},{"i":"Torn","a":"Natalie Imbruglia","y":1997,"h":"c35abb89d4f217aa1bb309faab7c7266cdb46c59"},{"i":"December, 1963 (Oh What a Night!)","a":"The Four Seasons","y":1975,"h":"a92fa5140f2248a7f8669ab6620ca901528c6231"},{"i":"Euphoria","a":"Loreen","y":2012,"h":"81bae1f62971ab32e22e4d5e6c81e24601176567"},{"i":"Schuld war nur der Bossa Nova","a":"Manuela","y":1963,"h":"459ac3309e8c7e8878f6fe12e75a3b1b604afd7e"},{"i":"Hey Ya!","a":"Outkast","y":2003,"h":"d24b3c4135ced9157b0ea3015a6bcc048e0c2e3a"},{"i":"I Knew You Were Waiting (For Me)","a":"George Michael & Aretha Franklin","y":1987,"h":"7ba5945b52a4396b008ac9ba1d0e85d8a306894d"},{"i":"Ring of Fire","a":"Johnny Cash","y":1963,"h":"382c983e90ad3f326539e1330f2195dba9c9b169"},{"i":"Itsy Bitsy Teenie Weenie Honolulu Strand Bikini","a":"Caterina Valente & Silvio Francesco","y":1960,"h":"21655023c5655285d617252c2f931b790fda811b"},{"i":"Africa","a":"Toto","y":1982,"h":"e7321b4ea1af32a9c622bc8ec3adcd0a0bb06b1e"},{"i":"Ab in den Süden","a":"Buddy","y":2003,"h":"da99635164e73a583cf7710978e6c614302343b3"},{"i":"Lean On","a":"Major Lazer, DJ Snake, MØ","y":2015,"h":"a75157c4074ceab19a6b724128fd436cf701b03b"},{"i":"Ich will Spaß","a":"Markus","y":1982,"h":"dbea9ba7bc052f564f799e38c921681f73f7430a"},{"i":"Jolene","a":"Dolly Parton","y":1973,"h":"dd703b76c54a7467f6a78861aa1500b541b7e6b8"},{"i":"One More Time","a":"Daft Punk","y":2000,"h":"732d09842e83175ab96d3b49b32cf5dbdb5c8972"},{"i":"I Like to Move It","a":"Reel 2 Real feat. The Mad Stuntman","y":1993,"h":"d0e1ea8099d4ff64677bc609433f93ad2da88ded"},{"i":"Set Fire to the Rain","a":"Adele","y":2011,"h":"7157fc5b99c54f5e11803b888d20fdbb9e731949"},{"i":"Sweet Dreams (Are Made of This)","a":"Eurythmics","y":1983,"h":"9148c3374a6a3af8012637eb7225fe84c4bc32fb"},{"i":"Talk","a":"Coldplay","y":2005,"h":"b355a38bd65e51bc702dc8ed21a9bdba5b43f16c"},{"i":"Ganz Paris träumt von der Liebe","a":"Caterina Valente","y":1954,"h":"57f2f9e77b369ad72dad08ca126042dd59e06156"},{"i":"Dilemma","a":"Nelly feat. Kelly Rowland","y":2002,"h":"7e3ad47941d02b602765e3294d3a72746739c0f4"},{"i":"Westerland","a":"Die Ärzte","y":1988,"h":"fe09eca3401b552bb7e1909860edff8dab9b376e"},{"i":"Crazy in Love","a":"Beyoncé feat. Jay-Z","y":2003,"h":"bd7a8ff91250cb4b73e46fc37904667f2e1054c2"},{"i":"True Colors","a":"Cyndi Lauper","y":1986,"h":"0f2bc57763e36be71fa3661c9e11a9b2e4360000"},{"i":"Gangsta's Paradise","a":"Coolio feat. L.V.","y":1995,"h":"2ea1ebd68120ba5c09cc491424d233f75b395937"},{"i":"Ain't Nobody","a":"Rufus & Chaka Khan","y":1983,"h":"42b58c8f5a5cf66f84ca3716c0bb646a26351741"},{"i":"Waka Waka (This Time for Africa)","a":"Shakira feat. Freshlyground","y":2010,"h":"27a5d61a1228675e100d89d3010e7c28a0750458"},{"i":"Like a Prayer","a":"MadHouse","y":2002,"h":"1c34b03c1098494eb70324f6ed0b0a30297c0f8b"},{"i":"Because of You","a":"Kelly Clarkson","y":2004,"h":"0cd74a6a46dfee06ce4ad63c8cb0febdc10cd730"},{"i":"Barbra Streisand","a":"Duck Sauce","y":2010,"h":"2238eac8b49548257f746a64e46d72f5453afe6c"},{"i":"Emanuela","a":"Fettes Brot","y":2005,"h":"57553da8e176b202b3ef3b87a87bf7f81854d777"},{"i":"Move","a":"Adam Port, Stryv u. a.","y":2024,"h":"5fa6b507f032cdcc6ca81c0358c5ee7085b210d5"},{"i":"It's in His Kiss (The Shoop Shoop Song)","a":"Betty Everett","y":1964,"h":"fe0cb3bb20ba0f7701bdd9ba6f0647d4e589d5c4"},{"i":"Marmor, Stein und Eisen bricht","a":"Drafi Deutscher","y":1965,"h":"feeab0cdad9ac13237dcc4c8c5e678befca65799"},{"i":"99 Luftballons","a":"Nena","y":1983,"h":"3a1fa44f7a4784cc6e71112b83e9405094284d43"},{"i":"Eine neue Liebe ist wie ein neues Leben","a":"Jürgen Marcus","y":1972,"h":"b09ca0c0aa362f11fe6d1de1dd674b9200f639e2"},{"i":"Respect","a":"Aretha Franklin","y":1967,"h":"7768dd513193e30ab1ad19deeff2dcc63d2c7555"},{"i":"We Are Family","a":"Sister Sledge","y":1979,"h":"c8e62c272be0fd81117f2059aaa6b5eaaa1e5b73"},{"i":"Tränen lügen nicht","a":"Michael Holm","y":1974,"h":"4cdd08a012a3480c7d5abbe2fd061ffcbc17d8b6"},{"i":"4 Minutes","a":"Madonna feat. Justin Timberlake","y":2008,"h":"f9c7b11110eee9e078923d469130d30d8b2875b4"},{"i":"Ordinary","a":"Alex Warren","y":2025,"h":"b9c15f51650b7b58e9ef7f7eae211af32f6199fb"},{"i":"Ich hass dich","a":"Nina Chuba & Chapo102","y":2024,"h":"dcad71a5f99c49f13f2fabcdcac3d730ebb0a557"},{"i":"Le Freak","a":"Chic","y":1978,"h":"866259f80fdc5ad407ea3fb300aa74bde9635e62"},{"i":"Einmal um die Welt","a":"Cro","y":2012,"h":"2841f6c4e3f7730d9d5f24d6fbdbc665542a68e2"},{"i":"Mr. Vain","a":"Culture Beat","y":1993,"h":"eb0219d95acb66f3bb313d4461634e3c1c283cae"},{"i":"Born to Be Alive","a":"Patrick Hernandez","y":1978,"h":"5898691af1ed6722dfb6d16340d92a39e55e383d"},{"i":"A Bar Song (Tipsy)","a":"Shaboozey","y":2024,"h":"59f68f3e96233e3c352659053dd48039790cd965"},{"i":"In deinen Armen","a":"Ayliva","y":2023,"h":"311edd7e864daf4225ccbb0fae4f6c5a51533976"},{"i":"Wrecking Ball","a":"Miley Cyrus","y":2013,"h":"8cb1217469a600994abed97e86b2762853b05a8e"},{"i":"Zuckerpuppe (Aus der Bauchtanz-Truppe)","a":"Bill Ramsey","y":1961,"h":"d3db3f27cf4675e8aa2f52752d1694c224a7a940"},{"i":"Ça plane pour moi","a":"Plastic Bertrand","y":1977,"h":"0d6325eb28db824c81f613989c05288895bddc23"},{"i":"Sick and Tired","a":"Anastacia","y":2004,"h":"ec6c2f6432a29998caf2f8725448e74ef85ea721"},{"i":"Overdrive","a":"Ofenbach feat. Norma Jean Martine","y":2023,"h":"4304547ba10e547de98b8192f81544fcf7fe0b8d"},{"i":"Oh, Pretty Woman","a":"Roy Orbison","y":1964,"h":"eaf9a0d1f2c78de07becd0ad6a08fb75d78a97b9"},{"i":"If You Leave Me Now","a":"Chicago","y":1976,"h":"0c2f81d7582232eac12276cc093f67583b9a81d7"},{"i":"80 Millionen","a":"Max Giesinger","y":2016,"h":"a1ebd3c0edf9f5682509e6fe0c07d92d3df92e25"},{"i":"Firework","a":"Katy Perry","y":2010,"h":"f5d1ec3d074fd9a9c8b6530b10dabcf23bdf45d4"},{"i":"Call Me Maybe","a":"Carly Rae Jepsen","y":2011,"h":"c4a7b5e8b012344e607dc50991a32b4a00326739"},{"i":"Moves Like Jagger","a":"Maroon 5, Christina Aguilera","y":2011,"h":"8d8c60dd93ba3d04e8e3c3eaaa8fc4f84d3fd9fe"},{"i":"Don't Stop The Music","a":"Rihanna","y":2007,"h":"2ac14b43fe2451a70c07357ac675ade8da1f776c"},{"i":"Starships","a":"Nicki Minaj","y":2012,"h":"394733516cbfb50de32d089428542875e77251ed"},{"i":"I Kissed A Girl","a":"Katy Perry","y":2008,"h":"56bdae448715b177ad46f9ac3e1e74627f359c83"},{"i":"Party In The U.S.A.","a":"Miley Cyrus","y":2009,"h":"b2ba87ea556f5c9f44c947b176ccec21da3e612f"},{"i":"Time of Our Lives","a":"Pitbull, Ne-Yo","y":2014,"h":"cff4f8c445d85d51f8831b644708a745b51a5891"},{"i":"Mr. Brightside","a":"The Killers","y":2003,"h":"848b1bd5544e82f62f9cfcec65362d0f5369781f"},{"i":"Beauty And A Beat","a":"Justin Bieber, Nicki Minaj","y":2012,"h":"971940ae12e29dbfcd17d52a8cac3c0a650afae7"},{"i":"I Gotta Feeling","a":"Black Eyed Peas","y":2009,"h":"b3398fc473e546c85e965482e7b908342c46b7b2"},{"i":"Danza Kuduro","a":"Don Omar, Lucenzo","y":2010,"h":"ea6dd532aba940eceb29ed4b38773c767112aefb"},{"i":"California Gurls","a":"Katy Perry, Snoop Dogg","y":2010,"h":"584c5e03bdc71c7191fd7b4d88bed152d4b821cc"},{"i":"We Found Love","a":"Rihanna, Calvin Harris","y":2011,"h":"6a035bc6ac2041a2edcdde555df93cd2af89abef"},{"i":"Stitches","a":"Shawn Mendes","y":2015,"h":"876dc08f43e2aee97a8ac8fb1d4535f6445f5a79"},{"i":"Hangover","a":"Taio Cruz, Flo Rida","y":2011,"h":"9b699a15573c15c24c709485374a5cb6b7dab41b"},{"i":"Last Friday Night (T.G.I.F.)","a":"Katy Perry","y":2010,"h":"4832a253edb5743b7ef5fdaeb19848f89e67c0f9"},{"i":"The Real Slim Shady","a":"Eminem","y":2000,"h":"a3cb1372a99a0944063b535182eef6ad80d43087"},{"i":"Just Dance","a":"Lady Gaga, Colby O'Donis","y":2008,"h":"95cc6f61db841d49e062c94e68a62a89da0c46c4"},{"i":"I Knew You Were Trouble.","a":"Taylor Swift","y":2012,"h":"9acb9a869e7bd8e7154c7d816c59f4cda6a42447"},{"i":"Messy","a":"Lola Young","y":2024,"h":"f61736f69288a4a3a08aff2934eaa32cf50493d7"},{"i":"Super Bass","a":"Nicki Minaj","y":2010,"h":"35b028e2715bda58ffaabb3b8bde86f40d9288e6"},{"i":"Only Girl (In The World)","a":"Rihanna","y":2010,"h":"19e14594536fff9304c31bfa100a0fada74d6b28"},{"i":"DJ Got Us Fallin' In Love","a":"USHER, Pitbull","y":2010,"h":"1619c7342806281d286f0ba4125ff59e80663c56"},{"i":"Pink Pony Club","a":"Chappell Roan","y":2020,"h":"064dd33ec1b86bb205a7e6875a247d61da32e8e9"},{"i":"Blank Space","a":"Taylor Swift","y":2014,"h":"a4930adb3f973bf4b162940844b8ccc46277dc16"},{"i":"Too Sweet","a":"Hozier","y":2024,"h":"0a03f7850e2bddecc227d7c08c8db8bf1e5f0f2f"},{"i":"Dark Horse","a":"Katy Perry, Juicy J","y":2013,"h":"7251bb524fb32b7f4feae106ade846f568b7177e"},{"i":"APT.","a":"ROSÉ, Bruno Mars","y":2024,"h":"a058efb74316a0cabc02c348e81baee58b035995"},{"i":"Sailor Song","a":"Gigi Perez","y":2024,"h":"365f6692c38093959d0bf3e67231d9589da667bb"},{"i":"Radioactive","a":"Imagine Dragons","y":2012,"h":"10a6946f6466990d6ffee5821d745999c1492932"},{"i":"Royals","a":"Lorde","y":2013,"h":"a55bfd8c565813d4ca388bac8c9fcf7779e49f6a"},{"i":"A Thousand Miles","a":"Vanessa Carlton","y":2002,"h":"1dab77144140b38cf360a7e770f002335884954f"},{"i":"it girl (feat. sampagne)","a":"Shirin David, Sampagne","y":2024,"h":"d8e119159d790837a3d1a38306b266befb1a3238"},{"i":"Without Me","a":"Halsey","y":2018,"h":"5a1fa6d4a461d97efcb6af9c93701f19caead29f"},{"i":"bauch beine po","a":"Shirin David","y":2024,"h":"22d32cbd8df3bdf3eb7e58478d5cfd98416f13d4"},{"i":"Sunflower","a":"Post Malone, Swae Lee","y":2018,"h":"801a664529525b366fa6fb8f6cacd5dd83928272"},{"i":"Die With A Smile","a":"Lady Gaga, Bruno Mars","y":2024,"h":"07cebc34d49ff7a0f1ce21e4902ebbf3238f6788"},{"i":"Counting Stars","a":"OneRepublic","y":2013,"h":"6316f6cf12631da62c5b786421b25e66c3ab4ea6"},{"i":"Sommergewitter","a":"Pashanim","y":2021,"h":"19e7375ab0fb50a592f3d0dbf49f189ae0aa1a0a"},{"i":"That’s So True","a":"Gracie Abrams","y":2024,"h":"aed073ed2859447c5b275cd7bace28302330b629"},{"i":"Without Me","a":"Eminem","y":2002,"h":"35fc7456c892c11867fe1513b92dc44e9664eaba"},{"i":"Starboy","a":"The Weeknd, Daft Punk","y":2016,"h":"57c1238d183c40da3157c2892346f58445b1377c"},{"i":"Wannabe","a":"Spice Girls","y":1996,"h":"4f557870cbdb569a7c99a62df97f71358d3b8da3"},{"i":"BIRDS OF A FEATHER","a":"Billie Eilish","y":2024,"h":"2899f0275fc029d456d924a60ae6f747bda1ed80"},{"i":"Good Luck, Babe!","a":"Chappell Roan","y":2024,"h":"c32614ea42a2331dda84e439bd438be7f15b8c70"},{"i":"Summertime Sadness","a":"Lana Del Rey","y":2012,"h":"d3686407a39dd37ed06cb878ee3b2e44077da7f6"},{"i":"good 4 u","a":"Olivia Rodrigo","y":2021,"h":"b842388e0a8bb4c8667f77d645b25fdcd50961c1"},{"i":"Circles","a":"Post Malone","y":2019,"h":"193a0924b0f73d211131bf2fb0bddb7202176202"},{"i":"The Way I Are","a":"Timbaland, Keri Hilson, D.O.E.","y":2007,"h":"26eb4ef5199b03d40b7f6dbdd93cd059e7129963"},{"i":"Ms. Jackson","a":"Pashanim","y":2023,"h":"55ae7e3d2a56b44552f97a6a6c6c820e02dd4c72"},{"i":"Houdini","a":"Dua Lipa","y":2023,"h":"32d968a70c3779c2c5c3c0ba6ce870cb95195449"},{"i":"Fireflies","a":"Owl City","y":2009,"h":"43dc49fcebcb6d83f3dd0570044bc20b1d01f5a3"},{"i":"Mittelmeer","a":"Pashanim","y":2024,"h":"96778f6e162075057e3aa2455b70b82a3f0cf0af"},{"i":"Shake It Off","a":"Taylor Swift","y":2014,"h":"b2f4ace48deea16c8c94a7dee85f5db6cd90b8dc"},{"i":"Despacito","a":"Luis Fonsi, Daddy Yankee","y":2017,"h":"2ea246524bf5a1a6432d4cf1b911a98bd84e3e8e"},{"i":"Demons","a":"Imagine Dragons","y":2012,"h":"dffa47dbbfe06cff32e8b676e66e7d50ad358ca7"},{"i":"Please Please Please","a":"Sabrina Carpenter","y":2024,"h":"81cc48794bef6a2832b50acff69a68ac331b35ff"},{"i":"On The Floor","a":"Jennifer Lopez, Pitbull","y":2011,"h":"a4069cd6bf3c81860e7e532efa344df07707e040"},{"i":"Bluest Flame","a":"Selena Gomez, benny blanco","y":2025,"h":"e71e19e5ce4af4afc45402d1a0dd347544a48229"},{"i":"360","a":"Charli xcx","y":2024,"h":"9c9fbf9834ec6b9938611c5b1c3a168ed92c8c88"},{"i":"Bohemian Rhapsody","a":"Queen","y":1975,"h":"a982b29217052045c30d89cf5543a587e4183bd2"},{"i":"Espresso","a":"Sabrina Carpenter","y":2024,"h":"c4f4406777deb17f09c0237b22044a8b18d986a4"},{"i":"Anti-Hero","a":"Taylor Swift","y":2022,"h":"8587a38f3496e9b17e33d89c322c4b69ba899d69"},{"i":"One Of The Girls (with JENNIE, Lily Rose Depp)","a":"The Weeknd, JENNIE, Lily-Rose Depp","y":2023,"h":"e5bb7776aff44435b938eb084b2eca23e6c7f5ed"},{"i":"we can't be friends (wait for your love)","a":"Ariana Grande","y":2024,"h":"aa7d619d38c678b237b4131e77f05ecae504b84f"},{"i":"Popular","a":"The Weeknd, Playboi Carti, Madonna","y":2023,"h":"3bb12d1f2bdfd7eaf80d8502fe28806a422d8e5c"},{"i":"Starboy","a":"Luciano, Jazeek","y":2024,"h":"5f4134d83defe3aeeb9fd0b337a8c8ed23e5d547"},{"i":"Not Like Us","a":"Kendrick Lamar","y":2024,"h":"821def30e24f965adb480145744e4ed2a0f37903"},{"i":"Smack That","a":"Akon, Eminem","y":2006,"h":"9cab8a030feb773e41610953fbc66add579c44ec"},{"i":"I Can Do It With a Broken Heart","a":"Taylor Swift","y":2024,"h":"a05094a0d81b85df0b1aff524f89e01b27be8263"},{"i":"In Da Club","a":"50 Cent","y":2003,"h":"c0199e9be373d6a82ae89071ae34dd38ec72b99c"},{"i":"Don't Stop Me Now","a":"Queen","y":1978,"h":"f7a9c9984fa6ba618d944728cee62b22a6fd2cfb"},{"i":"MILLION DOLLAR BABY","a":"Tommy Richman","y":2024,"h":"c5c9eeb40ca98441ab1d0767fdc417afa2af9695"},{"i":"Maneater","a":"Nelly Furtado","y":2006,"h":"bf4f712f43d7f97c5da8a7858de2b36d800c4a8b"},{"i":"Nur ein Wort","a":"Noah Kraus, Wir sind Helden","y":2025,"h":"708d03fb32815d3f4080800a7cc15271a02304bd"},{"i":"Still D.R.E.","a":"Dr. Dre, Snoop Dogg","y":1999,"h":"7a1ea34238e6d08c87fc17a5c7e30321d79a7aaa"},{"i":"vampire","a":"Olivia Rodrigo","y":2023,"h":"8b46a1ab83d60d36098bbe142b07536dc3788f2b"},{"i":"Livin' On A Prayer","a":"Bon Jovi","y":1986,"h":"2a84c209d6bfe17da820bbc28d1e610a5d304a53"},{"i":"Somewhere Only We Know","a":"Keane","y":2004,"h":"14b8c7f33de3a3a6558d3589b9f2260ae8c513c5"},{"i":"Say It Right","a":"Nelly Furtado","y":2006,"h":"6a75ce8ce8e090f400635f7056809fe6a9c37b0f"},{"i":"I miss you, I’m sorry","a":"Gracie Abrams","y":2020,"h":"b52184776abfe4a55fc48444b06d3127cd5b872c"},{"i":"Von Party zu Party","a":"SXTN","y":2017,"h":"014c0f030d9cfbee5e18c63b347dea02aef938b7"},{"i":"Palmen aus Plastik","a":"Bonez MC, RAF Camora","y":2016,"h":"890301dbc94f7d04096bd1e81830a94a53bc2219"},{"i":"Unholy (feat. Kim Petras)","a":"Sam Smith, Kim Petras","y":2022,"h":"19eee1dea8b5b4bdecb56a3b27306c72b889f3c7"},{"i":"Empire State Of Mind","a":"Jay-Z, Alicia Keys","y":2009,"h":"cfa4fdeeb114b731f020502ac19361de282cbbae"},{"i":"Shower","a":"Becky G","y":2014,"h":"147f604daafe57187f50f6dafa5a052262eedad5"},{"i":"Fortnight (feat. Post Malone)","a":"Taylor Swift, Post Malone","y":2024,"h":"8098fbf227c8cc1a550e3cabfb8cc52972ac2024"},{"i":"Blinding Lights","a":"The Weeknd","y":2019,"h":"51c08d92815cce4ac2de94a7335a430b81234624"},{"i":"New Rules","a":"Dua Lipa","y":2017,"h":"f67d51e67fab49aa87d7d4f3a6d70904330a43d2"},{"i":"So Sick","a":"Ne-Yo","y":2005,"h":"d20bda60099b74668ec74447fa0494b47cba8650"},{"i":"Sorry","a":"Justin Bieber","y":2015,"h":"eca5a32b13f68f700b06e06ffdc8110e61e232ce"},{"i":"Timeless (feat. Playboi Carti)","a":"The Weeknd, Playboi Carti","y":2024,"h":"c27493ac0bcb3deb72a8e814ab6c7e8686cd2324"},{"i":"Hot N Cold","a":"Katy Perry","y":2008,"h":"d351664a0032b1a966fda7beb8bcfd9eed299430"},{"i":"We Are Never Ever Getting Back Together","a":"Taylor Swift","y":2012,"h":"918f2323eaf64a178283b60b6a027bd7cde13c46"},{"i":"Friesenjung","a":"Ski Aggu, Joost, Otto Waalkes","y":2023,"h":"9ed2f05accd15519f3028441b726af1f55ed1224"},{"i":"Poker Face","a":"Lady Gaga","y":2008,"h":"36abf77572983417d63a3aed8923d00e07167efa"}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return JSON.parse(localStorage.getItem('hd2_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hd2_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('hd2_'+k)}catch(e){}}};
+const myId=store.get('id')||Math.random().toString(36).slice(2,12);store.set('id',myId);
+const PREFIX='hitsterduell-dn17-';
+let isHost=false,peer=null,conn=null,G=null,conns={},view=null,code='',mainKey='',retry=null;
+
+/* ---------- Antworten prüfen ---------- */
+const norm=s=>String(s).toLowerCase().replace(/ß/g,'ss').replace(/ø/g,'o').replace(/\$/g,'s').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' und ').replace(/\band\b/g,'und').replace(/^(the|die|der|das) /,'').replace(/[^a-z0-9]/g,'');
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function close(g,x){const a=norm(g),b=norm(x);if(!a||!b)return false;const tol=b.length<=3?0:b.length<=7?1:Math.floor(b.length/5);return dist(a,b)<=tol}
+function titleOk(g,t){const v=[t,t.replace(/\([^)]*\)/g,''),t.split(' - ')[0]];const m=t.match(/\(([^)]{6,})\)/);if(m&&!/^(with|feat)/i.test(m[1]))v.push(m[1]);return v.some(x=>close(g,x))}
+function artistOk(g,a){const parts=a.split(/,|&| feat\.? | u\. a\.| \/ /i).map(s=>s.trim()).filter(s=>s.length>1);return [a,...parts].some(x=>close(g,x))}
+function sorted(ids){return ids.map(i=>SONGS[i]).sort((a,b)=>a.y-b.y)}
+/* Platz k = zwischen Karte k-1 und k; bei gleichem Jahr sind beide Seiten richtig */
+const needOf=n=>n||{e:true,z:true};
+const needText=n=>[n.t&&'Titel',n.a&&'Interpret',n.e&&'Titel oder Interpret',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
+function judge(g,s,line,need){const t=titleOk(g.t,s.i),a=artistOk(g.a,s.a),k=g.p;
+  const y=!need.z||line.length===0||(Number.isInteger(k)&&k>=0&&k<=line.length&&(k===0||line[k-1].y<=s.y)&&(k===line.length||s.y<=line[k].y));
+  return{t,a,y,win:(!need.t||t)&&(!need.a||a)&&(!need.e||t||a)&&y}}
+
+/* ---------- Gastgeber ---------- */
+function newRound(){
+  let free=SONGS.map((_,i)=>i).filter(i=>!G.used.includes(i));
+  if(!free.length){G.used=[];free=SONGS.map((_,i)=>i)}
+  G.cur=free[Math.floor(Math.random()*free.length)];G.used.push(G.cur);
+  G.round++;G.phase='guess';G.guesses={};G.results={};sync();
+}
+function reveal(){
+  if(G.phase!=='guess')return;
+  const s=SONGS[G.cur];
+  for(const id in G.players){const g=G.guesses[id];if(!g)continue;const r=judge(g,s,sorted(G.players[id].line),needOf(G.need));G.results[id]=r;if(r.win)G.players[id].line.push(G.cur)}
+  G.phase='reveal';checkEnd();sync();
+}
+function checkEnd(){const max=Math.max(...Object.values(G.players).map(p=>p.line.length));G.winners=max>=G.goal?Object.values(G.players).filter(p=>p.line.length===max).map(p=>p.name):null}
+function override(id){
+  const p=G.players[id];if(!p||G.phase!=='reveal')return;
+  const r=G.results[id]||(G.results[id]={t:false,a:false,y:false,win:false});
+  r.win=!r.win;p.line=p.line.filter(i=>i!==G.cur);if(r.win)p.line.push(G.cur);checkEnd();sync();
+}
+const online=id=>id===myId||!!(conns[id]&&conns[id].open);
+function viewFor(id){
+  const open=G.phase==='reveal',s=G.cur!=null?SONGS[G.cur]:null;
+  return{phase:G.phase,need:needOf(G.need),round:G.round,goal:G.goal,snd:G.snd,winners:open?G.winners:null,
+    hash:s&&G.phase!=='lobby'?s.h:null,song:open?{i:s.i,a:s.a,y:s.y}:null,
+    mine:G.guesses[id]||null,
+    line:(G.players[id]?G.players[id].line:[]).map(i=>SONGS[i]).sort((a,b)=>a.y-b.y).map(x=>({i:x.i,a:x.a,y:x.y})),
+    players:Object.entries(G.players).map(([k,p])=>({id:k,name:p.name,n:p.line.length,on:online(k),done:!!G.guesses[k],res:open?G.results[k]||null:null,guess:open?G.guesses[k]||null:null}))};
+}
+function sync(){
+  store.set('host',{code,G,at:Date.now()});
+  for(const id in conns)if(conns[id].open)conns[id].send({type:'state',view:viewFor(id)});
+  view=viewFor(myId);render();
+}
+function maybeReveal(){if(G.phase==='guess'&&Object.keys(G.players).every(id=>G.guesses[id]))reveal();else sync()}
+function handle(id,d){
+  if(d.type==='guess'&&G.phase==='guess'&&d.round===G.round&&G.players[id]&&!G.guesses[id]){
+    G.guesses[id]={t:String(d.t||'').slice(0,100),a:String(d.a||'').slice(0,100),p:Number.isInteger(d.p)?d.p:-1};maybeReveal();
+  }
+}
+function host(saved){
+  isHost=true;
+  code=saved?saved.code:Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+  G=saved?saved.G:{phase:'lobby',round:0,goal:+$('goal').value,need:picked(),snd:'host',cur:null,used:[],guesses:{},results:{},winners:null,players:{}};
+  if(!saved)G.players[myId]={name:myName(),line:[]};
+  say('Verbinde …');openHost();
+}
+/* Server nicht erreichbar: automatisch neu versuchen */
+function netError(e,restart){
+  say('Keine Verbindung zum Server ('+e.type+'). Neuer Versuch …');
+  clearTimeout(retry);retry=setTimeout(()=>{if(!peer||peer.destroyed)restart();else if(peer.disconnected)peer.reconnect()},3000);
+}
+function openHost(){
+  clearTimeout(retry);if(peer&&!peer.destroyed)peer.destroy();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{say('');show();sync()});
+  peer.on('connection',c=>{
+    let id=null;
+    c.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.type==='hello'&&/^[a-z0-9]{4,12}$/.test(d.id)&&d.id!==myId){
+        id=d.id;conns[id]=c;
+        const name=String(d.name||'Gast').slice(0,20);
+        if(!G.players[id])G.players[id]={name,line:[]};else G.players[id].name=name;
+        sync();
+      }else if(id&&conns[id]===c)handle(id,d);
+    });
+    c.on('close',()=>{if(id&&conns[id]===c){delete conns[id];sync()}});
+  });
+  peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed)peer.reconnect()},2000));
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){say('Raum wird wiederhergestellt …');peer.destroy();retry=setTimeout(openHost,3000)}
+    else if(e.type!=='peer-unavailable')netError(e,openHost);
+  });
+}
+
+/* ---------- Mitspieler ---------- */
+function join(c){
+  clearTimeout(retry);if(peer&&!peer.destroyed)peer.destroy();isHost=false;code=c;store.set('client',{code,at:Date.now()});say('Verbinde mit Raum '+code+' …');
+  peer=new Peer();
+  peer.on('open',connect);
+  peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed)peer.reconnect()},2000));
+  peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){say('Raum nicht gefunden. Code prüfen, der Gastgeber muss die Seite offen haben. Neuer Versuch …');again()}
+    else if(!(conn&&conn.open))netError(e,()=>join(code));
+  });
+}
+function connect(){
+  if(!peer||peer.destroyed)return;
+  if(conn)conn.close();
+  const c=conn=peer.connect(PREFIX+code,{reliable:true});
+  c.on('open',()=>{say('');c.send({type:'hello',id:myId,name:myName()})});
+  c.on('data',d=>{if(c===conn&&d&&d.type==='state'){view=d.view;show();say('');render()}});
+  c.on('close',()=>{if(c===conn){say('Verbindung verloren. Neuer Versuch …');again()}});
+}
+function again(){clearTimeout(retry);retry=setTimeout(connect,3000)}
+
+/* ---------- Anzeige ---------- */
+const myName=()=>$('name').value.trim().slice(0,20)||store.get('name')||'Spieler';
+const say=t=>$('msg').textContent=t;
+function show(){$('start').hidden=true;$('game').hidden=false}
+const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
+const card=x=>'<div class="tl"><b>'+x.y+'</b><span>'+esc(x.i)+'<br><span class="mut">'+esc(x.a)+'</span></span></div>';
+function copyInvite(){
+  const text=location.origin+location.pathname+'\nRaumcode: '+code;
+  const done=()=>{if($('copied'))$('copied').textContent='✓ Link und Code kopiert'},fail=()=>prompt('Kopieren nicht möglich. Bitte hier markieren und kopieren:',text.replace('\n',' '));
+  navigator.clipboard?navigator.clipboard.writeText(text).then(done,fail):fail();
+}
+/* Siegesfeier: Konfetti und tanzende Schallplatte */
+let celebrated=false;
+function party(won){
+  if(!won){celebrated=false;$('party')?.remove();return}
+  if(celebrated)return;celebrated=true;
+  const box=document.createElement('div');box.id='party';box.setAttribute('aria-hidden','true');
+  const colors=['#ffb38a','#8ee8cf','#b9a4ff','#ff9fbd','#ffe27a'];
+  for(let i=0;i<90;i++){const c=document.createElement('i');c.style.cssText='left:'+Math.random()*100+'%;background:'+colors[i%5]+';animation-delay:'+Math.random()*1.2+'s;animation-duration:'+(2+Math.random()*1.8)+'s';box.append(c)}
+  const d=document.createElement('b');d.className='disc';box.append(d);
+  document.body.append(box);setTimeout(()=>box.remove(),5200);
+}
+function render(){
+  const v=view,a=$('audio');
+  $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><button type="button" class="code" id="copy" aria-label="Link und Raumcode kopieren">'+esc(code)+'</button><p class="mut" id="copied" role="status">Antippen, um Link und Code zu kopieren</p>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
+  $('head').innerHTML+='<p class="mut">Für eine Karte: '+needText(v.need)+'</p>';
+  if($('copy'))$('copy').onclick=copyInvite;
+  party(v.phase==='reveal'&&!!v.winners);
+  const src=v.hash?'https://p.scdn.co/mp3-preview/'+v.hash+'.mp3':'';
+  if(a.dataset.src!==src){a.pause();a.dataset.src=src;if(src)a.src=src}
+  $('play').hidden=!src||(v.snd==='host'&&!isHost);
+  const key=v.phase+v.round+(v.mine?'d':'');
+  if(key!==mainKey){
+    mainKey=key;let h='';
+    if(v.phase==='guess'&&!v.mine){
+      const slot=(k,l)=>'<button type="button" class="slot" data-k="'+k+'">'+l+'</button>';
+      let z='';
+      const n=v.need,wt=n.t||n.e,wa=n.a||n.e;
+      if(!n.z){}else if(v.line.length){const L=v.line;z='<h2>Wann kam der Song raus?</h2>'+slot(0,'vor '+L[0].y);
+        L.forEach((x,i)=>{z+=card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)})}
+      else z='<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
+      h='<form id="f">'+(wt?'<input id="gt" placeholder="Titel" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Interpret" autocomplete="off">':'')+z+'<button>Antwort abgeben</button></form>';
+    }
+    else if(v.phase==='guess')h='<div class="card">Abgegeben. Warte auf die anderen …</div>';
+    $('main').innerHTML=h;
+    let pick=-1;
+    document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{pick=+b.dataset.k;document.querySelectorAll('.slot').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
+    if($('f'))$('f').onsubmit=e=>{e.preventDefault();if(v.need.z&&v.line.length&&pick<0)return say('Bitte zuerst einen Platz im Zeitstrahl antippen.');say('');const d={type:'guess',round:v.round,t:$('gt')?$('gt').value:'',a:$('ga')?$('ga').value:'',p:pick};
+      if(isHost)handle(myId,d);else if(conn&&conn.open)conn.send(d);else say('Keine Verbindung, bitte gleich nochmal.')};
+  }
+  if(v.phase==='reveal'){
+    $('main').innerHTML=(v.winners?'<div class="card big">🏆 '+v.winners.map(esc).join(' & ')+'</div>':'')+
+      '<div class="card"><div class="big">'+v.song.y+'</div><b>'+esc(v.song.i)+'</b><br>'+esc(v.song.a)+'</div>'+
+      v.players.map(p=>'<div class="card"><b>'+esc(p.name)+'</b> '+(p.res?(p.res.win?'<span class="ok">bekommt die Karte</span>':'<span class="no">keine Karte</span>'):'<span class="mut">keine Antwort</span>')+
+      (p.guess?'<div class="mut">'+[(v.need.t||v.need.e)&&esc(p.guess.t||'–'),(v.need.a||v.need.e)&&esc(p.guess.a||'–')].filter(Boolean).join(' · ')+'</div>'+
+      [(v.need.t||v.need.e)&&mark(p.res.t,'Titel'),(v.need.a||v.need.e)&&mark(p.res.a,'Interpret'),v.need.z&&mark(p.res.y,'Zeitstrahl')].filter(Boolean).join(' '):'')+
+      (isHost?'<button class="sec" data-o="'+esc(p.id)+'">'+(p.res&&p.res.win?'Karte wegnehmen':'Trotzdem werten')+'</button>':'')+'</div>').join('');
+    document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>override(b.dataset.o));
+  }
+  $('status').innerHTML=v.phase==='guess'?'<p class="mut">'+v.players.map(p=>(p.done?'✅ ':p.on?'⏳ ':'📵 ')+esc(p.name)).join(' · ')+'</p>':'';
+  const ck=v.phase+(v.winners?'w':'');
+  if($('ctrl').dataset.k!==ck){
+    $('ctrl').dataset.k=ck;let h='';
+    if(isHost){
+      if(v.phase==='lobby')h='<button id="go">Spiel starten</button>';
+      else if(v.phase==='guess')h='<button id="rv" class="sec">Jetzt auflösen</button><button id="skip" class="sec">Song überspringen</button>';
+      else h=v.winners?'<button id="rs">Neues Spiel (gleiche Runde)</button>':'<button id="go">Nächster Song</button>';
+    }else if(v.phase==='lobby')h='<div class="card">Du bist drin. Warte, bis der Gastgeber startet.</div>';
+    $('ctrl').innerHTML=h;
+    if($('go'))$('go').onclick=newRound;
+    if($('rv'))$('rv').onclick=()=>{const w=Object.entries(G.players).filter(([k])=>!G.guesses[k]).map(([,p])=>p.name);if(!w.length||confirm('Noch nicht abgegeben: '+w.join(', ')+'. Trotzdem auflösen?'))reveal()};
+    if($('skip'))$('skip').onclick=()=>{if(confirm('Song für alle überspringen?'))newRound()};
+    if($('rs'))$('rs').onclick=()=>{for(const p of Object.values(G.players))p.line=[];G.round=0;G.winners=null;newRound()};
+  }
+  $('line').innerHTML=v.line.length?v.line.map(card).join(''):'<p class="mut">Noch keine Karte.</p>';
+  $('line').hidden=$('lineh').hidden=v.phase==='guess'&&!v.mine&&v.need.z&&v.line.length>0;
+  $('score').innerHTML=[...v.players].sort((x,y)=>y.n-x.n).map(p=>'<div class="card"><span>'+esc(p.name)+'</span><span><b>'+p.n+'</b> <span class="mut">/ '+v.goal+'</span></span></div>').join('');
+}
+const au=$('audio'),pb=$('play');
+pb.onclick=()=>au.paused?au.play().catch(()=>say('Diese Hörprobe lässt sich nicht abspielen. Der Gastgeber kann den Song überspringen.')):au.pause();
+au.onplaying=()=>{pb.textContent='❚❚ Pause';document.body.classList.add('playing')};
+au.onpause=au.onended=au.onemptied=()=>{pb.textContent='▶ Song abspielen';document.body.classList.remove('playing')};
+for(const t of ['new','join'])$('tab-'+t).onclick=()=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
+const picked=()=>Object.fromEntries(['t','a','e','z'].map(k=>[k,$('need-'+k).checked]));
+function checkNeed(){const any=Object.values(picked()).some(Boolean),named=!!$('name').value.trim();$('needhint').hidden=any;$('namehint').hidden=named}
+$('name').oninput=checkNeed;
+for(const k of ['t','a','e','z']){$('need-'+k).checked=false;$('need-'+k).onchange=()=>{
+  if($('need-'+k).checked){if(k==='e'){$('need-t').checked=$('need-a').checked=false}else if(k!=='z')$('need-e').checked=false}checkNeed()}}
+function missing(list){
+  if(!list.length)return false;
+  alert('Es fehlt noch:\n• '+list.map(x=>x[0]).join('\n• '));
+  const el=$(list[0][1]);el.focus();el.scrollIntoView({block:'center'});return true}
+const noName=()=>$('name').value.trim()?[]:[['Dein Name','name']];
+const goalOk=()=>{const n=Number($('goal').value);return Number.isInteger(n)&&n>=1&&n<=50};
+$('create').onclick=()=>{if(missing([...noName(),...(goalOk()?[]:[['Die Kartenzahl (1 bis 50)','goal']]),...(Object.values(picked()).some(Boolean)?[]:[['Was erraten werden muss (mindestens ein Häkchen)','need-t']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(missing([...noName(),...(c.length===5?[]:[['Der 5-stellige Raumcode','code']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('host');join(c)};
+$('leave').onclick=()=>{if(confirm(isHost?'Spiel für alle beenden?':'Spiel verlassen?')){store.del('host');store.del('client');location.reload()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!peer||peer.destroyed)return;if(peer.disconnected)peer.reconnect();if(!isHost&&!(conn&&conn.open))again();wake()});
+function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
+document.addEventListener('click',wake,{once:true});
+$('name').value='';checkNeed();
+/* alte ?v=…-Anhängsel aus der Adresse entfernen */
+if(location.search)history.replaceState(null,'',location.pathname);
+/* neue Version? Dann Button zeigen */
+const VERSION=21;
+function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
+  if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.replace(location.pathname))}}).catch(()=>{})}
+update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});
+/* nach Neuladen weitermachen (bis 3 Stunden) */
+addEventListener('load',()=>{if(!window.Peer)return;const h=store.get('host'),c=store.get('client'),fresh=x=>x&&Date.now()-x.at<108e5;if(fresh(h))host(h);else if(fresh(c))join(c.code)});
+</script>
+</body>
+</html>
