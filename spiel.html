@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hitster Duell</title>
+<title>Song Quiz Duell</title>
 <link rel="icon" type="image/png" href="logo.png?v=4">
 <link rel="apple-touch-icon" href="logo-180.png?v=4">
-<meta name="apple-mobile-web-app-title" content="Hitster Duell">
+<meta name="apple-mobile-web-app-title" content="Song Quiz Duell">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111118;color:#fff;font:16px/1.4 system-ui,sans-serif;padding:16px;max-width:520px;margin-inline:auto}
@@ -69,7 +69,7 @@ button.code{box-shadow:none;cursor:pointer}
 </style>
 </head>
 <body>
-<h1><span class="disc" aria-hidden="true"></span><span>Hitster Duell<small>Hören, raten, einsortieren</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
+<h1><span class="disc" aria-hidden="true"></span><span>Song Quiz Duell<small>Hören, raten, einsortieren</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
 <button type="button" id="update" hidden>🔄 Neue Version – jetzt aktualisieren</button>
 <div id="start">
   <input id="name" placeholder="Dein Name" maxlength="20" autocomplete="off">
@@ -105,7 +105,7 @@ button.code{box-shadow:none;cursor:pointer}
   <h2>Punktestand</h2><div id="score"></div>
   <button id="leave" class="sec">Spiel verlassen</button>
 </div>
-<p class="mut" style="text-align:center;font-size:.75rem">Version 14</p>
+<p class="mut" style="text-align:center;font-size:.75rem">Version 15</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -331,7 +331,7 @@ $('name').value='';checkNeed();
 /* alte ?v=…-Anhängsel aus der Adresse entfernen */
 if(location.search)history.replaceState(null,'',location.pathname);
 /* neue Version? Dann Button zeigen */
-const VERSION=14;
+const VERSION=15;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.replace(location.pathname))}}).catch(()=>{})}
 update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});
