@@ -97,7 +97,7 @@ button.code{box-shadow:none;cursor:pointer}
   <h2>Punktestand</h2><div id="score"></div>
   <button id="leave" class="sec">Spiel verlassen</button>
 </div>
-<p class="mut" style="text-align:center;font-size:.75rem">Version 7</p>
+<p class="mut" style="text-align:center;font-size:.75rem">Version 8</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -307,6 +307,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 document.addEventListener('click',wake,{once:true});
 $('name').value='';checkNeed();
+/* neue Version? Dann selbst neu laden (nur auf der Startseite, nie mitten im Spiel) */
+const VERSION=8;
+function update(){if(peer)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
+  if(n>VERSION&&!peer&&!$('name').value&&new URLSearchParams(location.search).get('v')!==String(n))location.replace(location.pathname+'?v='+n)}).catch(()=>{})}
+update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});
 /* nach Neuladen weitermachen (bis 3 Stunden) */
 addEventListener('load',()=>{if(!window.Peer)return;const h=store.get('host'),c=store.get('client'),fresh=x=>x&&Date.now()-x.at<108e5;if(fresh(h))host(h);else if(fresh(c))join(c.code)});
 </script>
