@@ -59,6 +59,7 @@ fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radiu
 <h1><span class="disc" aria-hidden="true"></span><span>Hitster Duell<small>Hören, raten, einsortieren</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
 <div id="start">
   <input id="name" placeholder="Dein Name" maxlength="20" autocomplete="off">
+  <p id="namehint" class="mut">Gib zuerst deinen Namen ein.</p>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-new" aria-controls="pane-new" aria-selected="true">Lobby erstellen</button>
     <button type="button" role="tab" id="tab-join" aria-controls="pane-join" aria-selected="false">Beitreten</button>
@@ -76,7 +77,7 @@ fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radiu
   </div>
   <div id="pane-join" role="tabpanel" aria-labelledby="tab-join" hidden>
   <input id="code" placeholder="Raumcode" maxlength="5" autocomplete="off" autocapitalize="characters">
-  <button id="join" >Beitreten</button>
+  <button id="join" disabled>Beitreten</button>
   </div>
 </div>
 <p id="msg" class="mut" role="status"></p>
@@ -206,7 +207,7 @@ function connect(){
 function again(){clearTimeout(retry);retry=setTimeout(connect,3000)}
 
 /* ---------- Anzeige ---------- */
-const myName=()=>$('name').value.trim().slice(0,20)||'Spieler';
+const myName=()=>$('name').value.trim().slice(0,20)||store.get('name')||'Spieler';
 const say=t=>$('msg').textContent=t;
 function show(){$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
@@ -271,7 +272,8 @@ au.onplaying=()=>{pb.textContent='❚❚ Pause';document.body.classList.add('pla
 au.onpause=au.onended=au.onemptied=()=>{pb.textContent='▶ Song abspielen';document.body.classList.remove('playing')};
 for(const t of ['new','join'])$('tab-'+t).onclick=()=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
 const picked=()=>Object.fromEntries(['t','a','e','z'].map(k=>[k,$('need-'+k).checked]));
-function checkNeed(){const any=Object.values(picked()).some(Boolean);$('create').disabled=!any;$('needhint').hidden=any}
+function checkNeed(){const any=Object.values(picked()).some(Boolean),named=!!$('name').value.trim();$('create').disabled=!any||!named;$('join').disabled=!named;$('needhint').hidden=any;$('namehint').hidden=named}
+$('name').oninput=checkNeed;
 for(const k of ['t','a','e','z']){$('need-'+k).checked=false;$('need-'+k).onchange=()=>{
   if($('need-'+k).checked){if(k==='e'){$('need-t').checked=$('need-a').checked=false}else if(k!=='z')$('need-e').checked=false}checkNeed()}}
 $('create').onclick=()=>{if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
@@ -280,7 +282,7 @@ $('leave').onclick=()=>{if(confirm(isHost?'Spiel für alle beenden?':'Spiel verl
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!peer||peer.destroyed)return;if(peer.disconnected)peer.reconnect();if(!isHost&&!(conn&&conn.open))again();wake()});
 function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 document.addEventListener('click',wake,{once:true});
-$('name').value=store.get('name')||'';
+$('name').value='';checkNeed();
 /* nach Neuladen weitermachen (bis 3 Stunden) */
 addEventListener('load',()=>{if(!window.Peer)return;const h=store.get('host'),c=store.get('client'),fresh=x=>x&&Date.now()-x.at<108e5;if(fresh(h))host(h);else if(fresh(c))join(c.code)});
 </script>
