@@ -18,10 +18,6 @@ button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
 .ok{color:#3ddc84}.no{color:#ff5c7a}.mut{color:#a5a5b5;font-size:.9rem}
 .big{font-size:3rem;font-weight:800;color:#ff2d95;text-align:center;line-height:1.1}
 .slot{background:transparent;color:#00c2ff;border:2px dashed #00c2ff;padding:10px}.slot.on{background:#00c2ff;color:#111;border-style:solid}
-#drag,.ghost{background:#ff2d95;color:#fff;border-radius:14px;padding:18px;text-align:center;font-size:1.5rem;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;margin:8px 0}
-#drag small,.ghost small{display:block;font-size:.9rem;font-weight:400}
-#drag.lift{opacity:.3}.ghost{position:fixed;margin:0;z-index:9;pointer-events:none;transform:scale(1.04);box-shadow:0 10px 30px #000a}
-.slot.over{background:#00c2ff55;border-style:solid}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -167,28 +163,6 @@ const say=t=>$('msg').textContent=t;
 function show(){$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
 const card=x=>'<div class="tl"><b>'+x.y+'</b><span>'+esc(x.i)+'<br><span class="mut">'+esc(x.a)+'</span></span></div>';
-function dragging(el,place){
-  el.onpointerdown=e=>{
-    if(e.button>0)return;e.preventDefault();
-    const r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,ghost=el.cloneNode(true);
-    ghost.removeAttribute('id');ghost.className='ghost';ghost.style.width=r.width+'px';document.body.append(ghost);el.classList.add('lift');
-    let x=e.clientX,y=e.clientY,over=null,raf;
-    const step=()=>{
-      if(!el.isConnected)return end(false);
-      if(y<70)scrollBy(0,-9);else if(y>innerHeight-70)scrollBy(0,9);
-      ghost.style.left=(x-dx)+'px';ghost.style.top=(y-dy)+'px';
-      /* nächstgelegene Stelle zur Karte */
-      let best=null,d=70;document.querySelectorAll('.slot').forEach(sl=>{const q=sl.getBoundingClientRect(),n=Math.abs(y-(q.top+q.height/2));if(n<d){d=n;best=sl}sl.classList.remove('over')});
-      over=best;if(over)over.classList.add('over');
-      raf=requestAnimationFrame(step);
-    };
-    const move=ev=>{x=ev.clientX;y=ev.clientY};
-    const end=drop=>{cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel);ghost.remove();el.classList.remove('lift');document.querySelectorAll('.slot').forEach(sl=>sl.classList.remove('over'));if(drop&&over)place(over)};
-    const up=ev=>{move(ev);end(true)},cancel=()=>end(false);
-    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cancel);
-    step();
-  };
-}
 function render(){
   const v=view,a=$('audio');
   $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><div class="code">'+esc(code)+'</div>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
@@ -201,7 +175,7 @@ function render(){
     if(v.phase==='guess'&&!v.mine){
       const slot=(k,l)=>'<button type="button" class="slot" data-k="'+k+'">'+l+'</button>';
       let z='';
-      if(v.line.length){const L=v.line;z='<h2>Wann kam der Song raus?</h2><p class="mut">Zieh die Karte an die richtige Stelle (oder tippe die Stelle an).</p><div id="home"><div id="drag">♫ ? <small>Neuer Song</small></div></div>'+slot(0,'vor '+L[0].y);
+      if(v.line.length){const L=v.line;z='<h2>Wann kam der Song raus?</h2>'+slot(0,'vor '+L[0].y);
         L.forEach((x,i)=>{z+=card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)})}
       else z='<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
       h='<form id="f"><input id="gt" placeholder="Titel" autocomplete="off"><input id="ga" placeholder="Sänger / Band" autocomplete="off">'+z+'<button>Antwort abgeben</button></form><p class="mut">Titel oder Sänger und der Platz im Zeitstrahl müssen stimmen.</p>';
@@ -209,9 +183,7 @@ function render(){
     else if(v.phase==='guess')h='<div class="card">Abgegeben. Warte auf die anderen …</div>';
     $('main').innerHTML=h;
     let pick=-1;
-    const place=b=>{pick=+b.dataset.k;document.querySelectorAll('.slot').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});b.after($('drag'));say('')};
-    document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>place(b));
-    if($('drag'))dragging($('drag'),place);
+    document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{pick=+b.dataset.k;document.querySelectorAll('.slot').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
     if($('f'))$('f').onsubmit=e=>{e.preventDefault();if(v.line.length&&pick<0)return say('Bitte zuerst einen Platz im Zeitstrahl antippen.');say('');const d={type:'guess',round:v.round,t:$('gt').value,a:$('ga').value,p:pick};
       if(isHost)handle(myId,d);else if(conn&&conn.open)conn.send(d);else say('Keine Verbindung, bitte gleich nochmal.')};
   }
