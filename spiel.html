@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="logo.png?v=4">
 <link rel="apple-touch-icon" href="logo-180.png?v=4">
 <meta name="apple-mobile-web-app-title" content="Song Quiz Party">
+<link rel="manifest" href="app.webmanifest">
 <meta name="theme-color" content="#17142b">
 <style>
 :root{--bg:#17142b;--panel:#ffffff0f;--line:#ffffff1f;--text:#f6f1ff;--mut:#b4accf;--peach:#ffb38a;--mint:#8ee8cf;--lilac:#b9a4ff;--rose:#ff9fbd;--gold:#ffe27a;color-scheme:dark}
@@ -83,6 +84,27 @@ body.playing .arm{transform:rotate(24deg)}
 #party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
 #party i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#game{display:flex;flex-direction:column}.left,.center{display:contents}
+#stage{order:1}#main{order:2}#ctrl{order:3}#lines{order:4}.side{order:5}
+.pc{display:none}
+/* PC: drei Spalten */
+@media (min-width:1000px){
+html{min-height:100%;background:radial-gradient(60% 60% at 100% 0,#ff8fa330,transparent),radial-gradient(60% 70% at 0 35%,#7c6cff33,transparent),var(--bg);background-attachment:fixed}
+body{max-width:1280px;padding:24px 32px 96px;background:none}
+#start{max-width:940px;margin:auto}
+#pane-new{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+.modes,#create{grid-column:1/-1}#set-cards,#set-points{grid-column:1;grid-row:2/4}#cats{grid-column:2;grid-row:2}#extras{grid-column:2;grid-row:3}
+.avs{grid-template-columns:repeat(12,1fr)}#pane-join{max-width:460px;margin:auto}
+#game{display:grid;grid-template-columns:320px minmax(0,1fr) 320px;gap:0 36px;align-items:start}
+#head{grid-column:1/-1}.left,.center,.side{display:block;min-width:0}
+.left{position:sticky;top:20px}.side h2:first-child,#main>h2:first-child,#lines h2{margin-top:10px}
+.lobby{grid-template-columns:minmax(0,1fr) 380px!important}.lobby #head{grid-column:1;grid-row:1}.lobby .left{grid-column:1;grid-row:2;position:static}.lobby .center{display:none}.lobby .side{grid-column:2;grid-row:1/3}
+.lobby #qr{width:260px}.lobby .code{font-size:3.4rem}
+.deck{width:280px}.slot:hover{background:#8ee8cf26}.slot.on:hover{background:var(--mint)}button:hover:not(:disabled){filter:brightness(1.08)}
+.pc{display:block}.vol{display:flex;align-items:center;gap:10px;margin:6px 4px}.vol input{padding:0;margin:0;accent-color:var(--mint)}
+kbd{font:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--panel)}
+#react button{width:58px;height:50px;font-size:1.6rem}
+}
 @media (prefers-reduced-motion:reduce){.disc,.vinyl,.new{animation:none}.arm{transition:none}#party,.fly{display:none}}
 </style>
 </head>
@@ -123,7 +145,7 @@ body.playing .arm{transform:rotate(24deg)}
   <p id="needhint" class="mut">Wähle mindestens eine Sache aus.</p>
   </div>
   <fieldset id="cats" tabindex="-1"><legend>Welche Songs sollen laufen?</legend></fieldset>
-  <fieldset><legend>Extras</legend>
+  <fieldset id="extras"><legend>Extras</legend>
     <label><input type="checkbox" id="o-special" checked><span>Sonderrunden<small>Jede 4. Runde ist eine Gold- oder Blitzrunde</small></span></label>
     <label class="sel">Zeit pro Runde<select id="o-timer"><option value="0">ohne Limit</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label>
     <label class="sel">Song anspielen<select id="o-clip"><option value="0">ganz</option><option value="10">10 Sekunden</option><option value="5">5 Sekunden</option><option value="3">3 Sekunden</option></select></label>
@@ -137,21 +159,30 @@ body.playing .arm{transform:rotate(24deg)}
 </div>
 <div id="game" hidden>
   <div id="head"></div>
+  <div class="left">
   <div id="stage" hidden>
     <div id="badge"></div>
     <div class="deck" aria-hidden="true"><div class="ring" id="ring"></div><div class="vinyl"></div><div class="label" id="label">?</div><div class="arm"></div></div>
     <button id="play" hidden>▶ Song abspielen</button>
+    <label class="pc" id="volbox"><span class="vol">🔊 <input type="range" id="vol" min="0" max="100" value="100" aria-label="Lautstärke"></span></label>
     <div id="timebox" hidden><div id="time"><i></i></div><p id="secs" class="mut mid"></p></div>
   </div>
-  <div id="main"></div>
   <div id="ctrl"></div>
-  <h2 id="lineh">Dein Zeitstrahl</h2><div id="line"></div>
+  <p class="pc mut mid" id="keys"><kbd>Leertaste</kbd> Musik &nbsp; <kbd>N</kbd> nächster Song</p>
+  </div>
+  <div class="center">
+  <div id="main"></div>
+  <div id="lines"><h2 id="lineh">Dein Zeitstrahl</h2><div id="line"></div></div>
+  </div>
+  <div class="side">
   <h2>Punktestand</h2><div id="score"></div>
   <button id="leave" class="sec">Spiel verlassen</button>
+  </div>
 </div>
 <div id="react" hidden role="group" aria-label="Reaktion senden"></div>
+<button type="button" class="sec" id="install" hidden>⬇️ Als App installieren</button>
 <p class="mut mid"><a href="./" id="home" style="color:var(--mint)">So funktioniert das Spiel</a></p>
-<p class="mut mid" style="font-size:.75rem">Version 28</p>
+<p class="mut mid" style="font-size:.75rem">Version 29</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -928,7 +959,7 @@ function send(d){d.round=view.round;if(isHost)handle(myId,d);else if(conn&&conn.
 const myName=()=>$('name').value.trim().slice(0,20)||store.get('name')||'Spieler';
 const say=t=>$('msg').textContent=t;
 const needText=n=>[n.t&&'Titel',n.a&&'Interpret',n.e&&'Titel oder Interpret',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
-function show(){$('home').hidden=$('start').hidden=true;$('game').hidden=false}
+function show(){$('install').hidden=$('home').hidden=$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
 const DEC=['#ff9fbd','#d6c7ff','#8ee8cf','#ffe27a','#9fd0ff','#ffb38a'];
 const hue=y=>DEC[Math.floor(y/10)%6];
@@ -996,7 +1027,7 @@ function render(){
   party(v.phase==='reveal'&&!!v.winners);
   const src=isHost&&v.hash?'https://p.scdn.co/mp3-preview/'+v.hash+'.mp3':'';
   if((au.dataset.src||'')!==src){au.pause();au.dataset.src=src;if(src)au.src=src}
-  $('play').hidden=!src;$('stage').hidden=lobby;$('react').hidden=false;
+  $('play').hidden=$('volbox').hidden=!src;$('keys').hidden=!isHost||lobby;$('game').classList.toggle('lobby',lobby);$('stage').hidden=lobby;$('react').hidden=false;
   $('stage').className=v.special||'';
   $('badge').innerHTML=v.special?'<div class="badge">'+(v.special==='gold'?P?'✨ Goldrunde: Alle Punkte zählen doppelt':'✨ Goldrunde: Wer richtig liegt, bekommt eine Karte extra':'⚡ Blitzrunde: nur '+BLITZ+' Sekunden zu hören')+'</div>':'';
   $('label').textContent=v.song?v.song.y:'?';
@@ -1056,6 +1087,19 @@ function tick(){
   if(isHost&&G.phase==='guess'&&Date.now()>G.endAt+1500)reveal();
 }
 setInterval(tick,100);
+/* PC: Lautstärke, Tasten, Installation */
+const vol=store.get('vol');if(vol>=0&&vol<=100&&vol!==null)$('vol').value=vol;
+const setVol=()=>{au.volume=$('vol').value/100};setVol();
+$('vol').oninput=()=>{setVol();store.set('vol',+$('vol').value)};
+document.addEventListener('keydown',e=>{
+  if(!isHost||!view||view.phase==='lobby'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.closest('input:not([type=range]),select,textarea'))return;
+  if(e.code==='Space'){if(!pb.hidden){e.preventDefault();e.target.blur&&e.target.blur();pb.click()}}
+  else if(e.key.toLowerCase()==='n'&&view.phase==='reveal'&&$('go'))$('go').click();
+});
+let inst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('install').hidden=$('start').hidden});
+addEventListener('appinstalled',()=>{inst=null;$('install').hidden=true});
+$('install').onclick=()=>{if(inst){inst.prompt();inst=null;$('install').hidden=true}};
 
 /* ---------- Startseite ---------- */
 const tab=t=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
@@ -1090,7 +1134,7 @@ if(location.search)history.replaceState(null,'',location.pathname+location.hash)
 const invited=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():'';
 if(invited){tab('join');$('code').value=invited}
 /* neue Version? Dann Button zeigen */
-const VERSION=28;
+const VERSION=29;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())}}).catch(()=>{})}
 update();setInterval(update,30000);
