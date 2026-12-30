@@ -73,11 +73,11 @@ fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radiu
     <label><input type="checkbox" id="need-z"> Platz im Zeitstrahl</label>
   </fieldset>
   <p id="needhint" class="mut">Wähle mindestens eine Sache aus.</p>
-  <button id="create" disabled>Raum eröffnen</button>
+  <button id="create">Raum eröffnen</button>
   </div>
   <div id="pane-join" role="tabpanel" aria-labelledby="tab-join" hidden>
   <input id="code" placeholder="Raumcode" maxlength="5" autocomplete="off" autocapitalize="characters">
-  <button id="join" disabled>Beitreten</button>
+  <button id="join">Beitreten</button>
   </div>
 </div>
 <p id="msg" class="mut" role="status"></p>
@@ -272,12 +272,17 @@ au.onplaying=()=>{pb.textContent='❚❚ Pause';document.body.classList.add('pla
 au.onpause=au.onended=au.onemptied=()=>{pb.textContent='▶ Song abspielen';document.body.classList.remove('playing')};
 for(const t of ['new','join'])$('tab-'+t).onclick=()=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
 const picked=()=>Object.fromEntries(['t','a','e','z'].map(k=>[k,$('need-'+k).checked]));
-function checkNeed(){const any=Object.values(picked()).some(Boolean),named=!!$('name').value.trim();$('create').disabled=!any||!named;$('join').disabled=!named;$('needhint').hidden=any;$('namehint').hidden=named}
+function checkNeed(){const any=Object.values(picked()).some(Boolean),named=!!$('name').value.trim();$('needhint').hidden=any;$('namehint').hidden=named}
 $('name').oninput=checkNeed;
 for(const k of ['t','a','e','z']){$('need-'+k).checked=false;$('need-'+k).onchange=()=>{
   if($('need-'+k).checked){if(k==='e'){$('need-t').checked=$('need-a').checked=false}else if(k!=='z')$('need-e').checked=false}checkNeed()}}
-$('create').onclick=()=>{if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
-$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c.length!==5)return say('Bitte den 5-stelligen Raumcode eingeben.');if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('host');join(c)};
+function missing(list){
+  if(!list.length)return false;
+  alert('Es fehlt noch:\n• '+list.map(x=>x[0]).join('\n• '));
+  const el=$(list[0][1]);el.focus();el.scrollIntoView({block:'center'});return true}
+const noName=()=>$('name').value.trim()?[]:[['Dein Name','name']];
+$('create').onclick=()=>{if(missing([...noName(),...(Object.values(picked()).some(Boolean)?[]:[['Was erraten werden muss (mindestens ein Häkchen)','need-t']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(missing([...noName(),...(c.length===5?[]:[['Der 5-stellige Raumcode','code']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('host');join(c)};
 $('leave').onclick=()=>{if(confirm(isHost?'Spiel für alle beenden?':'Spiel verlassen?')){store.del('host');store.del('client');location.reload()}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!peer||peer.destroyed)return;if(peer.disconnected)peer.reconnect();if(!isHost&&!(conn&&conn.open))again();wake()});
 function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
