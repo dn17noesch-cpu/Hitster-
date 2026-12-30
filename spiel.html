@@ -105,7 +105,7 @@ button.code{box-shadow:none;cursor:pointer}
   <h2>Punktestand</h2><div id="score"></div>
   <button id="leave" class="sec">Spiel verlassen</button>
 </div>
-<p class="mut" style="text-align:center;font-size:.75rem">Version 13</p>
+<p class="mut" style="text-align:center;font-size:.75rem">Version 14</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -328,10 +328,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 document.addEventListener('click',wake,{once:true});
 $('name').value='';checkNeed();
+/* alte ?v=…-Anhängsel aus der Adresse entfernen */
+if(location.search)history.replaceState(null,'',location.pathname);
 /* neue Version? Dann Button zeigen */
-const VERSION=13;
+const VERSION=14;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
-  if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>location.replace(location.pathname+'?v='+n)}}).catch(()=>{})}
+  if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.replace(location.pathname))}}).catch(()=>{})}
 update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});
 /* nach Neuladen weitermachen (bis 3 Stunden) */
 addEventListener('load',()=>{if(!window.Peer)return;const h=store.get('host'),c=store.get('client'),fresh=x=>x&&Date.now()-x.at<108e5;if(fresh(h))host(h);else if(fresh(c))join(c.code)});
