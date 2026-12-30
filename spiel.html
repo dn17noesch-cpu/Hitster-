@@ -59,6 +59,12 @@ button.code{box-shadow:none;cursor:pointer}
 #score .card{display:flex;justify-content:space-between;align-items:center}#score b{font-size:1.3rem;color:var(--mint)}
 #leave{margin-top:24px;font-weight:500;color:var(--mut)}
 #update{background:#e5383b;color:#fff;box-shadow:0 6px 18px #e5383b55}
+#party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+#party i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+#party .disc{position:absolute;left:50%;top:40%;width:170px;height:170px;margin:-85px;animation:pop 3.4s ease forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{0%{transform:scale(0) rotate(0);opacity:0}20%{transform:scale(1.2) rotate(200deg);opacity:1}35%{transform:scale(1) rotate(320deg)}80%{transform:scale(1) rotate(900deg);opacity:1}100%{transform:scale(.6) rotate(1100deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#party{display:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -73,7 +79,7 @@ button.code{box-shadow:none;cursor:pointer}
     <button type="button" role="tab" id="tab-join" aria-controls="pane-join" aria-selected="false">Beitreten</button>
   </div>
   <div id="pane-new" role="tabpanel" aria-labelledby="tab-new">
-  <label class="mut">Ziel: Karten im Zeitstrahl<select id="goal"><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label>
+  <label class="mut">Wie viele Karten braucht man zum Gewinnen? (1–50)<input id="goal" type="number" inputmode="numeric" min="1" max="50" step="1" value="5"></label>
   <fieldset><legend>Was muss man für eine Karte erraten?</legend>
     <label><input type="checkbox" id="need-t"> Titel</label>
     <label><input type="checkbox" id="need-a"> Interpret</label>
@@ -99,7 +105,7 @@ button.code{box-shadow:none;cursor:pointer}
   <h2>Punktestand</h2><div id="score"></div>
   <button id="leave" class="sec">Spiel verlassen</button>
 </div>
-<p class="mut" style="text-align:center;font-size:.75rem">Version 12</p>
+<p class="mut" style="text-align:center;font-size:.75rem">Version 13</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -232,11 +238,23 @@ function copyInvite(){
   const done=()=>{if($('copied'))$('copied').textContent='✓ Link und Code kopiert'},fail=()=>prompt('Kopieren nicht möglich. Bitte hier markieren und kopieren:',text.replace('\n',' '));
   navigator.clipboard?navigator.clipboard.writeText(text).then(done,fail):fail();
 }
+/* Siegesfeier: Konfetti und tanzende Schallplatte */
+let celebrated=false;
+function party(won){
+  if(!won){celebrated=false;$('party')?.remove();return}
+  if(celebrated)return;celebrated=true;
+  const box=document.createElement('div');box.id='party';box.setAttribute('aria-hidden','true');
+  const colors=['#ffb38a','#8ee8cf','#b9a4ff','#ff9fbd','#ffe27a'];
+  for(let i=0;i<90;i++){const c=document.createElement('i');c.style.cssText='left:'+Math.random()*100+'%;background:'+colors[i%5]+';animation-delay:'+Math.random()*1.2+'s;animation-duration:'+(2+Math.random()*1.8)+'s';box.append(c)}
+  const d=document.createElement('b');d.className='disc';box.append(d);
+  document.body.append(box);setTimeout(()=>box.remove(),5200);
+}
 function render(){
   const v=view,a=$('audio');
   $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><button type="button" class="code" id="copy" aria-label="Link und Raumcode kopieren">'+esc(code)+'</button><p class="mut" id="copied" role="status">Antippen, um Link und Code zu kopieren</p>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
   $('head').innerHTML+='<p class="mut">Für eine Karte: '+needText(v.need)+'</p>';
   if($('copy'))$('copy').onclick=copyInvite;
+  party(v.phase==='reveal'&&!!v.winners);
   const src=v.hash?'https://p.scdn.co/mp3-preview/'+v.hash+'.mp3':'';
   if(a.dataset.src!==src){a.pause();a.dataset.src=src;if(src)a.src=src}
   $('play').hidden=!src||(v.snd==='host'&&!isHost);
@@ -302,7 +320,8 @@ function missing(list){
   alert('Es fehlt noch:\n• '+list.map(x=>x[0]).join('\n• '));
   const el=$(list[0][1]);el.focus();el.scrollIntoView({block:'center'});return true}
 const noName=()=>$('name').value.trim()?[]:[['Dein Name','name']];
-$('create').onclick=()=>{if(missing([...noName(),...(Object.values(picked()).some(Boolean)?[]:[['Was erraten werden muss (mindestens ein Häkchen)','need-t']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
+const goalOk=()=>{const n=Number($('goal').value);return Number.isInteger(n)&&n>=1&&n<=50};
+$('create').onclick=()=>{if(missing([...noName(),...(goalOk()?[]:[['Die Kartenzahl (1 bis 50)','goal']]),...(Object.values(picked()).some(Boolean)?[]:[['Was erraten werden muss (mindestens ein Häkchen)','need-t']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(missing([...noName(),...(c.length===5?[]:[['Der 5-stellige Raumcode','code']])]))return;if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('host');join(c)};
 $('leave').onclick=()=>{if(confirm(isHost?'Spiel für alle beenden?':'Spiel verlassen?')){store.del('host');store.del('client');location.reload()}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!peer||peer.destroyed)return;if(peer.disconnected)peer.reconnect();if(!isHost&&!(conn&&conn.open))again();wake()});
@@ -310,7 +329,7 @@ function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch
 document.addEventListener('click',wake,{once:true});
 $('name').value='';checkNeed();
 /* neue Version? Dann Button zeigen */
-const VERSION=12;
+const VERSION=13;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>location.replace(location.pathname+'?v='+n)}}).catch(()=>{})}
 update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update()});
