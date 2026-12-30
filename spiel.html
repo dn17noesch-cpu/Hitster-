@@ -20,11 +20,43 @@ button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
 .slot{background:transparent;color:#00c2ff;border:2px dashed #00c2ff;padding:10px}.slot.on{background:#00c2ff;color:#111;border-style:solid}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:#2a2a36;color:#a5a5b5}.tabs button[aria-selected="true"]{background:#00c2ff;color:#111}
 fieldset{border:1px solid #3a3a48;border-radius:12px;margin:10px 0;padding:6px 12px}fieldset label{display:flex;align-items:center;gap:10px;padding:8px 0}fieldset input{width:22px;height:22px;margin:0;flex:none}
+/* Lo-Fi-Nacht: Indigo, Pfirsich, Mint */
+:root{--bg:#17142b;--panel:#ffffff0f;--line:#ffffff1f;--text:#f6f1ff;--mut:#b4accf;--peach:#ffb38a;--mint:#8ee8cf;--lilac:#b9a4ff;color-scheme:dark}
+html{background:var(--bg)}
+body{background:radial-gradient(90% 50% at 100% 0,#ff8fa336,transparent),radial-gradient(90% 60% at 0 35%,#7c6cff38,transparent),var(--bg);background-attachment:fixed;color:var(--text);min-height:100vh;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;padding:18px 16px 40px}
+h1{display:flex;align-items:center;gap:14px;font-size:1.6rem;letter-spacing:-.02em;margin:0 0 18px}
+h1 small{display:block;font-size:.8rem;font-weight:500;color:var(--mut);letter-spacing:0}
+.disc{width:54px;height:54px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 3px,var(--peach) 4px 11px,transparent 12px),conic-gradient(from 20deg,#0000,#ffffff30,#0000 25% 50%,#ffffff30,#0000 75%),repeating-radial-gradient(circle,#0b0914 0 2px,#221d38 3px 4px);box-shadow:0 6px 18px #0007;animation:spin 3s linear infinite paused}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;margin-left:auto}
+.eq i{width:4px;height:100%;border-radius:4px;background:linear-gradient(var(--peach),var(--lilac));transform-origin:bottom;transform:scaleY(.25);animation:eq .9s ease-in-out infinite alternate paused}
+.eq i:nth-child(2){animation-delay:-.6s}.eq i:nth-child(3){animation-delay:-.2s}.eq i:nth-child(4){animation-delay:-.8s}.eq i:nth-child(5){animation-delay:-.4s}
+body.playing .disc,body.playing .eq i{animation-play-state:running}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes eq{to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.disc,.eq i{animation:none}}
+h2{font-size:.95rem;color:var(--mut);font-weight:600;margin:24px 0 8px}
+input,select,button{border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+select option{background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--mint)}
+button{background:linear-gradient(100deg,var(--peach),#ff9fbd);color:#2a1730;border:0;box-shadow:0 6px 18px #ff9fbd2e}
+button.sec{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:none}
+button:disabled{box-shadow:none;filter:grayscale(.8)}
+fieldset,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.tabs{background:#0004;border-radius:20px;padding:5px;gap:5px}.tabs button{margin:0;background:transparent;color:var(--mut);box-shadow:none}
+.tabs button[aria-selected="true"]{background:var(--lilac);color:#1d1440}
+#play{background:var(--mint);color:#10302a;font-size:1.15rem;padding:17px;border-radius:40px;box-shadow:0 8px 24px #8ee8cf33}
+.code{color:var(--peach);background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:10px 0}
+.big{color:var(--peach)}.ok{color:var(--mint)}.no{color:#ff8fa3}.mut{color:var(--mut)}
+.tl{background:var(--panel);border:0;border-radius:16px;margin:6px 0;padding:10px 14px;align-items:center}.tl b{color:var(--peach)}
+.slot{background:transparent;color:var(--mint);border:2px dashed #8ee8cf80;box-shadow:none}.slot.on{background:var(--mint);color:#10302a}
+#status p{text-align:center}
+#score .card{display:flex;justify-content:space-between;align-items:center}#score b{font-size:1.3rem;color:var(--mint)}
+#leave{margin-top:24px;font-weight:500;color:var(--mut)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<h1>♫ Hitster Duell</h1>
+<h1><span class="disc" aria-hidden="true"></span><span>Hitster Duell<small>Hören, raten, einsortieren</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
 <div id="start">
   <input id="name" placeholder="Dein Name" maxlength="20" autocomplete="off">
   <div class="tabs" role="tablist">
@@ -231,12 +263,12 @@ function render(){
   }
   $('line').innerHTML=v.line.length?v.line.map(card).join(''):'<p class="mut">Noch keine Karte.</p>';
   $('line').hidden=$('lineh').hidden=v.phase==='guess'&&!v.mine&&v.need.z&&v.line.length>0;
-  $('score').innerHTML=[...v.players].sort((x,y)=>y.n-x.n).map(p=>'<div class="card">'+esc(p.name)+' – <b>'+p.n+'</b></div>').join('');
+  $('score').innerHTML=[...v.players].sort((x,y)=>y.n-x.n).map(p=>'<div class="card"><span>'+esc(p.name)+'</span><span><b>'+p.n+'</b> <span class="mut">/ '+v.goal+'</span></span></div>').join('');
 }
 const au=$('audio'),pb=$('play');
 pb.onclick=()=>au.paused?au.play().catch(()=>say('Diese Hörprobe lässt sich nicht abspielen. Der Gastgeber kann den Song überspringen.')):au.pause();
-au.onplaying=()=>pb.textContent='❚❚ Pause';
-au.onpause=au.onended=()=>pb.textContent='▶ Song abspielen';
+au.onplaying=()=>{pb.textContent='❚❚ Pause';document.body.classList.add('playing')};
+au.onpause=au.onended=au.onemptied=()=>{pb.textContent='▶ Song abspielen';document.body.classList.remove('playing')};
 for(const t of ['new','join'])$('tab-'+t).onclick=()=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
 const picked=()=>Object.fromEntries(['t','a','e','z'].map(k=>[k,$('need-'+k).checked]));
 function checkNeed(){const any=Object.values(picked()).some(Boolean);$('create').disabled=!any;$('needhint').hidden=any}
