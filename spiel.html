@@ -18,6 +18,7 @@ button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
 .ok{color:#3ddc84}.no{color:#ff5c7a}.mut{color:#a5a5b5;font-size:.9rem}
 .big{font-size:3rem;font-weight:800;color:#ff2d95;text-align:center;line-height:1.1}
 .slot{background:transparent;color:#00c2ff;border:2px dashed #00c2ff;padding:10px}.slot.on{background:#00c2ff;color:#111;border-style:solid}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:#2a2a36;color:#a5a5b5}.tabs button[aria-selected="true"]{background:#00c2ff;color:#111}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -25,13 +26,19 @@ button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
 <h1>♫ Hitster Duell</h1>
 <div id="start">
   <input id="name" placeholder="Dein Name" maxlength="20" autocomplete="off">
-  <h2>Neues Spiel</h2>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-new" aria-controls="pane-new" aria-selected="true">Lobby erstellen</button>
+    <button type="button" role="tab" id="tab-join" aria-controls="pane-join" aria-selected="false">Beitreten</button>
+  </div>
+  <div id="pane-new" role="tabpanel" aria-labelledby="tab-new">
   <label class="mut">Ziel: Karten im Zeitstrahl<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
   <label class="mut">Musik läuft<select id="snd"><option value="all">auf jedem Gerät</option><option value="host">nur beim Gastgeber</option></select></label>
   <button id="create">Raum eröffnen</button>
-  <h2>Mitspielen</h2>
+  </div>
+  <div id="pane-join" role="tabpanel" aria-labelledby="tab-join" hidden>
   <input id="code" placeholder="Raumcode" maxlength="5" autocomplete="off" autocapitalize="characters">
-  <button id="join" class="sec">Beitreten</button>
+  <button id="join" >Beitreten</button>
+  </div>
 </div>
 <p id="msg" class="mut" role="status"></p>
 <div id="game" hidden>
@@ -218,6 +225,7 @@ const au=$('audio'),pb=$('play');
 pb.onclick=()=>au.paused?au.play().catch(()=>say('Diese Hörprobe lässt sich nicht abspielen. Der Gastgeber kann den Song überspringen.')):au.pause();
 au.onplaying=()=>pb.textContent='❚❚ Pause';
 au.onpause=au.onended=()=>pb.textContent='▶ Song abspielen';
+for(const t of ['new','join'])$('tab-'+t).onclick=()=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
 $('create').onclick=()=>{if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c.length!==5)return say('Bitte den 5-stelligen Raumcode eingeben.');if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('host');join(c)};
 $('leave').onclick=()=>{if(confirm(isHost?'Spiel für alle beenden?':'Spiel verlassen?')){store.del('host');store.del('client');location.reload()}};
