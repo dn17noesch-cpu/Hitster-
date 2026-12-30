@@ -19,6 +19,7 @@ button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
 .big{font-size:3rem;font-weight:800;color:#ff2d95;text-align:center;line-height:1.1}
 .slot{background:transparent;color:#00c2ff;border:2px dashed #00c2ff;padding:10px}.slot.on{background:#00c2ff;color:#111;border-style:solid}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:#2a2a36;color:#a5a5b5}.tabs button[aria-selected="true"]{background:#00c2ff;color:#111}
+fieldset{border:1px solid #3a3a48;border-radius:12px;margin:10px 0;padding:6px 12px}fieldset label{display:flex;align-items:center;gap:10px;padding:8px 0}fieldset input{width:22px;height:22px;margin:0;flex:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -33,7 +34,14 @@ button.sec{background:#2a2a36;color:#fff}button:disabled{opacity:.45}
   <div id="pane-new" role="tabpanel" aria-labelledby="tab-new">
   <label class="mut">Ziel: Karten im Zeitstrahl<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
   <label class="mut">Musik läuft<select id="snd"><option value="all">auf jedem Gerät</option><option value="host">nur beim Gastgeber</option></select></label>
-  <button id="create">Raum eröffnen</button>
+  <fieldset><legend>Was muss man für eine Karte erraten?</legend>
+    <label><input type="checkbox" id="need-t"> Titel</label>
+    <label><input type="checkbox" id="need-a"> Sänger / Band</label>
+    <label><input type="checkbox" id="need-e"> Titel oder Sänger (eins reicht)</label>
+    <label><input type="checkbox" id="need-z"> Platz im Zeitstrahl</label>
+  </fieldset>
+  <p id="needhint" class="mut">Wähle mindestens eine Sache aus.</p>
+  <button id="create" disabled>Raum eröffnen</button>
   </div>
   <div id="pane-join" role="tabpanel" aria-labelledby="tab-join" hidden>
   <input id="code" placeholder="Raumcode" maxlength="5" autocomplete="off" autocapitalize="characters">
@@ -70,9 +78,11 @@ function titleOk(g,t){const v=[t,t.replace(/\([^)]*\)/g,''),t.split(' - ')[0]];c
 function artistOk(g,a){const parts=a.split(/,|&| feat\.? | u\. a\.| \/ /i).map(s=>s.trim()).filter(s=>s.length>1);return [a,...parts].some(x=>close(g,x))}
 function sorted(ids){return ids.map(i=>SONGS[i]).sort((a,b)=>a.y-b.y)}
 /* Platz k = zwischen Karte k-1 und k; bei gleichem Jahr sind beide Seiten richtig */
-function judge(g,s,line){const t=titleOk(g.t,s.i),a=artistOk(g.a,s.a),k=g.p;
-  const y=line.length===0||(Number.isInteger(k)&&k>=0&&k<=line.length&&(k===0||line[k-1].y<=s.y)&&(k===line.length||s.y<=line[k].y));
-  return{t,a,y,win:(t||a)&&y}}
+const needOf=n=>n||{e:true,z:true};
+const needText=n=>[n.t&&'Titel',n.a&&'Sänger',n.e&&'Titel oder Sänger',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
+function judge(g,s,line,need){const t=titleOk(g.t,s.i),a=artistOk(g.a,s.a),k=g.p;
+  const y=!need.z||line.length===0||(Number.isInteger(k)&&k>=0&&k<=line.length&&(k===0||line[k-1].y<=s.y)&&(k===line.length||s.y<=line[k].y));
+  return{t,a,y,win:(!need.t||t)&&(!need.a||a)&&(!need.e||t||a)&&y}}
 
 /* ---------- Gastgeber ---------- */
 function newRound(){
@@ -84,7 +94,7 @@ function newRound(){
 function reveal(){
   if(G.phase!=='guess')return;
   const s=SONGS[G.cur];
-  for(const id in G.players){const g=G.guesses[id];if(!g)continue;const r=judge(g,s,sorted(G.players[id].line));G.results[id]=r;if(r.win)G.players[id].line.push(G.cur)}
+  for(const id in G.players){const g=G.guesses[id];if(!g)continue;const r=judge(g,s,sorted(G.players[id].line),needOf(G.need));G.results[id]=r;if(r.win)G.players[id].line.push(G.cur)}
   G.phase='reveal';checkEnd();sync();
 }
 function checkEnd(){const max=Math.max(...Object.values(G.players).map(p=>p.line.length));G.winners=max>=G.goal?Object.values(G.players).filter(p=>p.line.length===max).map(p=>p.name):null}
@@ -96,7 +106,7 @@ function override(id){
 const online=id=>id===myId||!!(conns[id]&&conns[id].open);
 function viewFor(id){
   const open=G.phase==='reveal',s=G.cur!=null?SONGS[G.cur]:null;
-  return{phase:G.phase,round:G.round,goal:G.goal,snd:G.snd,winners:open?G.winners:null,
+  return{phase:G.phase,need:needOf(G.need),round:G.round,goal:G.goal,snd:G.snd,winners:open?G.winners:null,
     hash:s&&G.phase!=='lobby'?s.h:null,song:open?{i:s.i,a:s.a,y:s.y}:null,
     mine:G.guesses[id]||null,
     line:(G.players[id]?G.players[id].line:[]).map(i=>SONGS[i]).sort((a,b)=>a.y-b.y).map(x=>({i:x.i,a:x.a,y:x.y})),
@@ -116,7 +126,7 @@ function handle(id,d){
 function host(saved){
   isHost=true;
   code=saved?saved.code:Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
-  G=saved?saved.G:{phase:'lobby',round:0,goal:+$('goal').value,snd:$('snd').value,cur:null,used:[],guesses:{},results:{},winners:null,players:{}};
+  G=saved?saved.G:{phase:'lobby',round:0,goal:+$('goal').value,need:picked(),snd:$('snd').value,cur:null,used:[],guesses:{},results:{},winners:null,players:{}};
   if(!saved)G.players[myId]={name:myName(),line:[]};
   say('Verbinde …');openHost();
 }
@@ -173,6 +183,7 @@ const card=x=>'<div class="tl"><b>'+x.y+'</b><span>'+esc(x.i)+'<br><span class="
 function render(){
   const v=view,a=$('audio');
   $('head').innerHTML=v.phase==='lobby'?'<p class="mut">Raumcode – an deine Freunde weitergeben:</p><div class="code">'+esc(code)+'</div>':'<p class="mut">Raum '+esc(code)+' · Runde '+v.round+' · Ziel '+v.goal+' Karten</p>';
+  $('head').innerHTML+='<p class="mut">Für eine Karte: '+needText(v.need)+'</p>';
   const src=v.hash?'https://p.scdn.co/mp3-preview/'+v.hash+'.mp3':'';
   if(a.dataset.src!==src){a.pause();a.dataset.src=src;if(src)a.src=src}
   $('play').hidden=!src||(v.snd==='host'&&!isHost);
@@ -182,23 +193,25 @@ function render(){
     if(v.phase==='guess'&&!v.mine){
       const slot=(k,l)=>'<button type="button" class="slot" data-k="'+k+'">'+l+'</button>';
       let z='';
-      if(v.line.length){const L=v.line;z='<h2>Wann kam der Song raus?</h2>'+slot(0,'vor '+L[0].y);
+      const n=v.need,wt=n.t||n.e,wa=n.a||n.e;
+      if(!n.z){}else if(v.line.length){const L=v.line;z='<h2>Wann kam der Song raus?</h2>'+slot(0,'vor '+L[0].y);
         L.forEach((x,i)=>{z+=card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)})}
       else z='<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
-      h='<form id="f"><input id="gt" placeholder="Titel" autocomplete="off"><input id="ga" placeholder="Sänger / Band" autocomplete="off">'+z+'<button>Antwort abgeben</button></form><p class="mut">Titel oder Sänger und der Platz im Zeitstrahl müssen stimmen.</p>';
+      h='<form id="f">'+(wt?'<input id="gt" placeholder="Titel" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Sänger / Band" autocomplete="off">':'')+z+'<button>Antwort abgeben</button></form>';
     }
     else if(v.phase==='guess')h='<div class="card">Abgegeben. Warte auf die anderen …</div>';
     $('main').innerHTML=h;
     let pick=-1;
     document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{pick=+b.dataset.k;document.querySelectorAll('.slot').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
-    if($('f'))$('f').onsubmit=e=>{e.preventDefault();if(v.line.length&&pick<0)return say('Bitte zuerst einen Platz im Zeitstrahl antippen.');say('');const d={type:'guess',round:v.round,t:$('gt').value,a:$('ga').value,p:pick};
+    if($('f'))$('f').onsubmit=e=>{e.preventDefault();if(v.need.z&&v.line.length&&pick<0)return say('Bitte zuerst einen Platz im Zeitstrahl antippen.');say('');const d={type:'guess',round:v.round,t:$('gt')?$('gt').value:'',a:$('ga')?$('ga').value:'',p:pick};
       if(isHost)handle(myId,d);else if(conn&&conn.open)conn.send(d);else say('Keine Verbindung, bitte gleich nochmal.')};
   }
   if(v.phase==='reveal'){
     $('main').innerHTML=(v.winners?'<div class="card big">🏆 '+v.winners.map(esc).join(' & ')+'</div>':'')+
       '<div class="card"><div class="big">'+v.song.y+'</div><b>'+esc(v.song.i)+'</b><br>'+esc(v.song.a)+'</div>'+
       v.players.map(p=>'<div class="card"><b>'+esc(p.name)+'</b> '+(p.res?(p.res.win?'<span class="ok">bekommt die Karte</span>':'<span class="no">keine Karte</span>'):'<span class="mut">keine Antwort</span>')+
-      (p.guess?'<div class="mut">'+esc(p.guess.t||'–')+' · '+esc(p.guess.a||'–')+'</div>'+mark(p.res.t,'Titel')+' '+mark(p.res.a,'Sänger')+' '+mark(p.res.y,'Zeitstrahl'):'')+
+      (p.guess?'<div class="mut">'+[(v.need.t||v.need.e)&&esc(p.guess.t||'–'),(v.need.a||v.need.e)&&esc(p.guess.a||'–')].filter(Boolean).join(' · ')+'</div>'+
+      [(v.need.t||v.need.e)&&mark(p.res.t,'Titel'),(v.need.a||v.need.e)&&mark(p.res.a,'Sänger'),v.need.z&&mark(p.res.y,'Zeitstrahl')].filter(Boolean).join(' '):'')+
       (isHost?'<button class="sec" data-o="'+esc(p.id)+'">'+(p.res&&p.res.win?'Karte wegnehmen':'Trotzdem werten')+'</button>':'')+'</div>').join('');
     document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>override(b.dataset.o));
   }
@@ -218,7 +231,7 @@ function render(){
     if($('rs'))$('rs').onclick=()=>{for(const p of Object.values(G.players))p.line=[];G.round=0;G.winners=null;newRound()};
   }
   $('line').innerHTML=v.line.length?v.line.map(card).join(''):'<p class="mut">Noch keine Karte.</p>';
-  $('line').hidden=$('lineh').hidden=v.phase==='guess'&&!v.mine&&v.line.length>0;
+  $('line').hidden=$('lineh').hidden=v.phase==='guess'&&!v.mine&&v.need.z&&v.line.length>0;
   $('score').innerHTML=[...v.players].sort((x,y)=>y.n-x.n).map(p=>'<div class="card">'+esc(p.name)+' – <b>'+p.n+'</b></div>').join('');
 }
 const au=$('audio'),pb=$('play');
@@ -226,6 +239,10 @@ pb.onclick=()=>au.paused?au.play().catch(()=>say('Diese Hörprobe lässt sich ni
 au.onplaying=()=>pb.textContent='❚❚ Pause';
 au.onpause=au.onended=()=>pb.textContent='▶ Song abspielen';
 for(const t of ['new','join'])$('tab-'+t).onclick=()=>{for(const u of ['new','join']){$('tab-'+u).setAttribute('aria-selected',u===t);$('pane-'+u).hidden=u!==t}};
+const picked=()=>Object.fromEntries(['t','a','e','z'].map(k=>[k,$('need-'+k).checked]));
+function checkNeed(){const any=Object.values(picked()).some(Boolean);$('create').disabled=!any;$('needhint').hidden=any}
+for(const k of ['t','a','e','z']){$('need-'+k).checked=false;$('need-'+k).onchange=()=>{
+  if($('need-'+k).checked){if(k==='e'){$('need-t').checked=$('need-a').checked=false}else if(k!=='z')$('need-e').checked=false}checkNeed()}}
 $('create').onclick=()=>{if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('client');host()};
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c.length!==5)return say('Bitte den 5-stelligen Raumcode eingeben.');if(!window.Peer)return say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.');store.set('name',myName());store.del('host');join(c)};
 $('leave').onclick=()=>{if(confirm(isHost?'Spiel für alle beenden?':'Spiel verlassen?')){store.del('host');store.del('client');location.reload()}};
