@@ -61,8 +61,6 @@ body.playing .arm{transform:rotate(24deg)}
 .tl{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,transparent),var(--panel));border-left:5px solid var(--c);border-radius:14px;margin:6px 0;padding:9px 14px}
 .tl b{color:var(--c);font-size:1.25rem;min-width:52px}
 .slot{background:transparent;color:var(--mint);border:2px dashed #8ee8cf80;padding:9px;box-shadow:none}.slot.on{background:var(--mint);color:#10302a;border-style:solid}
-.jok{display:flex;gap:8px}.jok button{padding:10px 6px;font-size:.92rem}.jok .on{background:var(--gold);color:#3a2a00}
-#hint{font-size:1.15rem;font-weight:700;letter-spacing:.06em;color:var(--gold);text-align:center;overflow-wrap:anywhere}
 .big{font-size:3rem;font-weight:800;color:var(--peach);text-align:center;line-height:1.1}
 .new{animation:pop .6s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
 .pl{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 12px;align-items:center}.pl .av{font-size:1.7rem;line-height:1}
@@ -120,14 +118,12 @@ body.playing .arm{transform:rotate(24deg)}
     <label><input type="checkbox" id="need-a"> Interpret</label>
     <label><input type="checkbox" id="need-e"> Titel oder Interpret (eins reicht)</label>
     <label><input type="checkbox" id="need-z"> Platz im Zeitstrahl</label>
+    <p class="mut">Mit „Platz im Zeitstrahl“ bekommt jeder eine Startkarte. Sie zählt nicht zum Ziel.</p>
   </fieldset>
   <p id="needhint" class="mut">Wähle mindestens eine Sache aus.</p>
   </div>
   <fieldset id="cats" tabindex="-1"><legend>Welche Songs sollen laufen?</legend></fieldset>
   <fieldset><legend>Extras</legend>
-    <label><input type="checkbox" id="o-hint" checked><span>💡 Tipps<small>Joker gegen Anfangsbuchstaben tauschen</small></span></label>
-    <label><input type="checkbox" id="o-dbl" checked><span>🎲 Doppelt setzen<small>Joker riskieren für den doppelten Gewinn</small></span></label>
-    <p class="mut" id="nojok" hidden>Ohne beides wird ganz ohne Joker gespielt.</p>
     <label><input type="checkbox" id="o-special" checked><span>Sonderrunden<small>Jede 4. Runde ist eine Gold- oder Blitzrunde</small></span></label>
     <label class="sel">Zeit pro Runde<select id="o-timer"><option value="0">ohne Limit</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label>
     <label class="sel">Song anspielen<select id="o-clip"><option value="0">ganz</option><option value="10">10 Sekunden</option><option value="5">5 Sekunden</option><option value="3">3 Sekunden</option></select></label>
@@ -147,7 +143,6 @@ body.playing .arm{transform:rotate(24deg)}
     <button id="play" hidden>▶ Song abspielen</button>
     <div id="timebox" hidden><div id="time"><i></i></div><p id="secs" class="mut mid"></p></div>
   </div>
-  <p id="hint" role="status"></p>
   <div id="main"></div>
   <div id="ctrl"></div>
   <h2 id="lineh">Dein Zeitstrahl</h2><div id="line"></div>
@@ -156,7 +151,7 @@ body.playing .arm{transform:rotate(24deg)}
 </div>
 <div id="react" hidden role="group" aria-label="Reaktion senden"></div>
 <p class="mut mid"><a href="./" id="home" style="color:var(--mint)">So funktioniert das Spiel</a></p>
-<p class="mut mid" style="font-size:.75rem">Version 26</p>
+<p class="mut mid" style="font-size:.75rem">Version 27</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -622,7 +617,7 @@ const myId=store.get('id')||Math.random().toString(36).slice(2,12).padEnd(6,'x')
 const PREFIX='songquizparty4-dn17-';
 const AVS=['🦊','🐼','🐸','🦄','🐙','🦁','🐧','🐨','🦉','🐝','🦖','👽'];
 const REACTS=['😂','🔥','😱','🎉','🤔','💃'];
-const JMAX=5,BLITZ=5,AWAY=20000;
+const BLITZ=5,AWAY=20000;
 let isHost=false,peer=null,conn=null,G=null,conns={},view=null,code='',mainKey='',retry=null,endLocal=0,sentFor=-1;
 let myAv=store.get('av');if(!AVS.includes(myAv))myAv=AVS[Math.floor(Math.random()*AVS.length)];
 
@@ -641,16 +636,24 @@ function judge(g,s,line,need){const t=titleOk(g.t,s.i),a=artistOk(g.a,s.a),k=g.p
 
 /* ---------- Gastgeber ---------- */
 const offAt={},lastReact={};
-const fresh0=()=>({t:0,a:0,z:0,w:0,fast:0,best:0,dbl:0,year:0});
-const newPlayer=(name,av)=>({name,av,line:[],pts:0,jok:2,streak:0,st:fresh0()});
+const fresh0=()=>({t:0,a:0,z:0,w:0,fast:0,best:0,year:0});
+const newPlayer=(name,av)=>({name,av,line:[],start:0,pts:0,streak:0,st:fresh0()});
+/* Startkarte: damit schon der erste Song einsortiert werden kann; zählt nicht zum Ziel */
+const won=p=>p.line.length-(p.start||0);
+function deal(p){
+  if(!G.need.z||p.line.length)return;
+  const all=pool(),f=all.filter(i=>!G.used.includes(i)),x=rnd(f.length?f:all);
+  p.line=[x];p.start=1;if(!G.used.includes(x))G.used.push(x);
+}
 const songNo=()=>G.round-(G.skips||0);
 const pool=()=>SONGS.map((_,i)=>i).filter(i=>SONGS[i].k.some(k=>G.cats.includes(k)));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function newRound(){
+  if(!G.round)Object.values(G.players).forEach(deal);
   const all=pool();let free=all.filter(i=>!G.used.includes(i));
   if(!free.length){G.used=[];free=all}
   G.cur=rnd(free);G.used.push(G.cur);
-  G.round++;G.phase='guess';G.guesses={};G.results={};G.hints={};G.winners=null;G.startAt=Date.now();G.endAt=0;
+  G.round++;G.phase='guess';G.guesses={};G.results={};G.winners=null;G.startAt=Date.now();G.endAt=0;
   G.special=G.opt.special&&songNo()%4===0?rnd(['gold','blitz']):null;
   sync();au.play().catch(()=>{});
 }
@@ -659,27 +662,26 @@ function yearPts(d){return d===0?100:d===1?75:d<=3?50:d<=5?25:0}
 function points(p,r,g){
   const s=SONGS[G.cur],d=g&&g.y?Math.abs(g.y-s.y):99;
   r.yp=yearPts(d);r.base=(r.t?100:0)+(r.a?100:0)+r.yp+(r.t&&r.a&&d===0?50:0);r.win=r.base>=200;
-  r.pts=r.base?r.base*(r.dbl?2:1)*(G.special==='gold'?2:1):r.dbl?-Math.min(100,p.pts):0;
+  r.pts=r.base*(G.special==='gold'?2:1);
 }
-/* Karte, Joker und Serie gutschreiben; undo macht genau das wieder rückgängig */
+/* Karte und Serie gutschreiben; undo macht genau das wieder rückgängig */
 function award(p,r){
-  r.got=[];r.lost=null;r.ps=p.streak;r.pb=p.st.best;
+  r.got=[];r.ps=p.streak;r.pb=p.st.best;
   if(G.mode==='points'){
     p.pts+=r.pts;if(r.win){p.streak++;p.st.w++;p.st.best=Math.max(p.st.best,p.streak)}else p.streak=0;
   }else if(r.win){
     r.got.push(G.cur);
-    for(let n=(r.dbl?1:0)+(G.special==='gold'?1:0);n>0;n--){
+    if(G.special==='gold'){
       const c=pool().filter(i=>!p.line.includes(i)&&!r.got.includes(i)),f=c.filter(i=>!G.used.includes(i)),x=rnd(f.length?f:c);
       if(x!=null){r.got.push(x);if(!G.used.includes(x))G.used.push(x)}
     }
     p.line.push(...r.got);p.streak++;p.st.w++;p.st.best=Math.max(p.st.best,p.streak);
-  }else{if(r.dbl&&p.line.length)r.lost=p.line.pop();p.streak=0}
-  r.jg=G.opt.joker?Math.max(0,Math.min(JMAX-p.jok,(r.year?1:0)+(r.win&&p.streak%3===0?1:0))):0;p.jok+=r.jg;
+  }else p.streak=0;
 }
 function undo(p,r){
   if(G.mode==='points')p.pts-=r.pts;
-  p.line=p.line.filter(i=>!r.got.includes(i));if(r.lost!=null)p.line.push(r.lost);
-  if(r.win)p.st.w--;p.streak=r.ps;p.st.best=r.pb;p.jok=Math.max(0,p.jok-r.jg);
+  p.line=p.line.filter(i=>!r.got.includes(i));
+  if(r.win)p.st.w--;p.streak=r.ps;p.st.best=r.pb;
 }
 function reveal(){
   if(G.phase!=='guess')return;
@@ -687,8 +689,8 @@ function reveal(){
   for(const id in G.players){
     const p=G.players[id],g=G.guesses[id];if(!g){p.streak=0;continue}
     const r=judge(g,s,sorted(p.line),G.need);
-    r.dbl=g.dbl;r.year=(G.mode==='points'||!!G.opt.joker)&&g.y===s.y;if(G.mode==='points')points(p,r,g);
-    if(r.t)p.st.t++;if(r.a)p.st.a++;if(G.need.z&&p.line.length&&r.y)p.st.z++;if(r.dbl)p.st.dbl++;if(r.year)p.st.year++;
+    r.year=G.mode==='points'&&g.y===s.y;if(G.mode==='points')points(p,r,g);
+    if(r.t)p.st.t++;if(r.a)p.st.a++;if(G.need.z&&p.line.length&&r.y)p.st.z++;if(r.year)p.st.year++;
     award(p,r);G.results[id]=r;
     if(r.win&&(!fast||g.ms<G.guesses[fast].ms))fast=id;
   }
@@ -697,7 +699,7 @@ function reveal(){
 }
 function checkEnd(){
   if(G.mode==='points'){const all=Object.values(G.players),max=Math.max(...all.map(p=>p.pts));G.winners=songNo()>=G.goal?all.filter(p=>p.pts===max).map(p=>p.av+' '+p.name):null;return}
-  const all=Object.values(G.players),max=Math.max(...all.map(p=>p.line.length));G.winners=max>=G.goal?all.filter(p=>p.line.length===max).map(p=>p.av+' '+p.name):null}
+  const all=Object.values(G.players),max=Math.max(...all.map(won));G.winners=max>=G.goal?all.filter(p=>won(p)===max).map(p=>p.av+' '+p.name):null}
 function override(id){
   const p=G.players[id];if(!p||G.phase!=='reveal')return;
   const r=G.results[id];
@@ -707,7 +709,7 @@ function override(id){
 /* Punktemodus: Titel oder Interpret von Hand werten */
 function fix(id,k){
   const p=G.players[id];if(!p||G.phase!=='reveal'||!'ta'.includes(k))return;
-  let r=G.results[id];if(r)undo(p,r);else r=G.results[id]={t:false,a:false,y:false,dbl:false,year:false};
+  let r=G.results[id];if(r)undo(p,r);else r=G.results[id]={t:false,a:false,y:false,year:false};
   r[k]=!r[k];p.st[k]+=r[k]?1:-1;points(p,r,G.guesses[id]);award(p,r);checkEnd();sync();
 }
 function kick(id){
@@ -720,24 +722,20 @@ const online=id=>id===myId||!!(conns[id]&&conns[id].open);
 const active=id=>online(id)||Date.now()-(offAt[id]||0)<AWAY;
 const allIn=()=>G.phase==='guess'&&Object.keys(G.guesses).length>0&&Object.keys(G.players).every(id=>G.guesses[id]||!active(id));
 function maybeReveal(){allIn()?reveal():sync()}
-function hintText(){
-  const s=SONGS[G.cur],n=G.need,mask=x=>x.replace(/\([^)]*\)/g,'').trim().split(/\s+/).map(w=>[...w].map((c,i)=>i&&/[\p{L}\p{N}]/u.test(c)?'·':c).join('')).join('   ');
-  return n.t||n.e?'Titel: '+mask(s.i):n.a?'Interpret: '+mask(s.a):'Interpret: '+s.a;
-}
 function awards(){
   const P=Object.values(G.players),out=[];
-  for(const [e,l,f,u] of [['⚡','Blitzmerker',s=>s.fast,'× am schnellsten'],['🕰️','Zeitreise-Profi',s=>s.z,'× richtig einsortiert'],['🎤','Namenskenner',s=>s.t+s.a,' Namen gewusst'],['🔥','Serienheld',s=>s.best>1?s.best:0,' starke Runden in Folge'],['🎯','Punktlandung',s=>s.year,'× das genaue Jahr'],['🎲','Zockerseele',s=>s.dbl,'× doppelt gesetzt']]){
+  for(const [e,l,f,u] of [['⚡','Blitzmerker',s=>s.fast,'× am schnellsten'],['🕰️','Zeitreise-Profi',s=>s.z,'× richtig einsortiert'],['🎤','Namenskenner',s=>s.t+s.a,' Namen gewusst'],['🔥','Serienheld',s=>s.best>1?s.best:0,' starke Runden in Folge'],['🎯','Punktlandung',s=>s.year,'× das genaue Jahr']]){
     const m=Math.max(...P.map(p=>f(p.st)));if(m>0)out.push({e,l,who:P.filter(p=>f(p.st)===m).map(p=>p.name).join(' & '),v:m+u})}
   return out;
 }
 function viewFor(id){
   const open=G.phase==='reveal',s=G.cur!=null?SONGS[G.cur]:null,me=G.players[id]||newPlayer('','');
-  return{mode:G.mode,no:songNo(),phase:G.phase,need:G.need,round:G.round,goal:G.goal,joker:G.opt.joker,canHint:G.opt.hint,canDbl:G.opt.dbl,special:G.special,timer:G.opt.timer,left:G.phase==='guess'&&G.endAt?Math.max(0,G.endAt-Date.now()):null,
+  return{mode:G.mode,no:songNo(),phase:G.phase,need:G.need,round:G.round,goal:G.goal,special:G.special,timer:G.opt.timer,left:G.phase==='guess'&&G.endAt?Math.max(0,G.endAt-Date.now()):null,
     winners:open?G.winners:null,awards:open&&G.winners?awards():null,on:document.body.classList.contains('playing'),
     hash:id===myId&&s&&G.phase!=='lobby'?s.h:null,song:open?{i:s.i,a:s.a,y:s.y}:null,
-    mine:!!G.guesses[id],hint:G.phase==='guess'&&G.hints[id]?hintText():null,jok:me.jok,
+    mine:!!G.guesses[id],
     line:sorted(me.line).map(x=>({i:x.i,a:x.a,y:x.y})),
-    players:Object.entries(G.players).map(([k,p])=>({id:k,name:p.name,av:p.av,n:G.mode==='points'?p.pts:p.line.length,streak:p.streak,jok:p.jok,on:online(k),done:!!G.guesses[k],res:open&&G.results[k]?{...G.results[k],got:G.results[k].got.length,lost:G.results[k].lost!=null}:null,guess:open?G.guesses[k]||null:null}))};
+    players:Object.entries(G.players).map(([k,p])=>({id:k,name:p.name,av:p.av,n:G.mode==='points'?p.pts:won(p),streak:p.streak,on:online(k),done:!!G.guesses[k],res:open&&G.results[k]?{...G.results[k],got:G.results[k].got.length}:null,guess:open?G.guesses[k]||null:null}))};
 }
 const cast=m=>{for(const id in conns)if(conns[id].open)conns[id].send(m)};
 function sync(){
@@ -751,18 +749,16 @@ function handle(id,d){
     if(Date.now()-(lastReact[id]||0)<350)return;lastReact[id]=Date.now();
     const m={type:'react',e:d.e,name:p.name};cast(m);fly(m);return}
   if(G.phase!=='guess'||d.round!==G.round||G.guesses[id])return;
-  if(d.type==='hint'&&G.opt.hint&&p.jok>0&&!G.hints[id]){p.jok--;G.hints[id]=1;sync()}
   if(d.type==='guess'){
-    const dbl=!!d.dbl&&G.opt.dbl&&p.jok>0;if(dbl)p.jok--;
-    G.guesses[id]={t:String(d.t||'').slice(0,100),a:String(d.a||'').slice(0,100),p:Number.isInteger(d.p)?d.p:-1,y:Number.isInteger(d.y)?d.y:null,dbl,ms:Date.now()-G.startAt};maybeReveal();
+    G.guesses[id]={t:String(d.t||'').slice(0,100),a:String(d.a||'').slice(0,100),p:Number.isInteger(d.p)?d.p:-1,y:Number.isInteger(d.y)?d.y:null,ms:Date.now()-G.startAt};maybeReveal();
   }
 }
 function host(saved){
   isHost=true;
   code=saved?saved.code:Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
-  G=saved?saved.G:{mode,skips:0,phase:'lobby',round:0,goal:+$(mode==='points'?'rounds':'goal').value,need:mode==='points'?{t:true,a:true}:picked(),cats:pickedCats(),opt:{hint:$('o-hint').checked,dbl:$('o-dbl').checked,joker:$('o-hint').checked||$('o-dbl').checked,special:$('o-special').checked,timer:+$('o-timer').value,clip:+$('o-clip').value},special:null,cur:null,used:[],guesses:{},results:{},hints:{},startAt:0,endAt:0,winners:null,players:{}};
+  G=saved?saved.G:{mode,skips:0,phase:'lobby',round:0,goal:+$(mode==='points'?'rounds':'goal').value,need:mode==='points'?{t:true,a:true}:picked(),cats:pickedCats(),opt:{special:$('o-special').checked,timer:+$('o-timer').value,clip:+$('o-clip').value},special:null,cur:null,used:[],guesses:{},results:{},startAt:0,endAt:0,winners:null,players:{}};
   if(!saved)G.players[myId]=newPlayer(myName(),myAv);
-  G.mode=G.mode||'cards';G.cats=G.cats.filter(k=>CATS.includes(k));if(!G.cats.length)G.cats=[...CATS];if(G.opt.hint==null)G.opt.hint=G.opt.dbl=G.opt.joker;for(const id in G.players){offAt[id]=Date.now();G.players[id].pts=G.players[id].pts||0}
+  G.mode=G.mode||'cards';G.cats=G.cats.filter(k=>CATS.includes(k));if(!G.cats.length)G.cats=[...CATS];for(const id in G.players){offAt[id]=Date.now();G.players[id].pts=G.players[id].pts||0}
   say('Verbinde …');openHost();
 }
 /* Server nicht erreichbar: automatisch neu versuchen */
@@ -781,7 +777,7 @@ function openHost(){
       if(d.type==='hello'&&/^[a-z0-9]{4,12}$/.test(d.id)&&d.id!==myId){
         id=d.id;conns[id]=c;
         const name=String(d.name||'Gast').slice(0,20),av=AVS.includes(d.av)?d.av:AVS[0];
-        if(!G.players[id])G.players[id]=newPlayer(name,av);else Object.assign(G.players[id],{name,av});
+        if(!G.players[id]){G.players[id]=newPlayer(name,av);if(G.round)deal(G.players[id])}else Object.assign(G.players[id],{name,av});
         sync();
       }else if(id&&conns[id]===c)handle(id,d);
     });
@@ -851,27 +847,20 @@ function party(won){
 }
 /* neuen Spielstand übernehmen; Restzeit läuft auf jedem Gerät lokal weiter */
 function take(v){view=v;endLocal=v.left==null?0:Date.now()+v.left;if(!isHost)document.body.classList.toggle('playing',v.on);render()}
-let pick=-1,dbl=false;
+let pick=-1;
 function submit(auto){
   const v=view;if(v.phase!=='guess'||v.mine||!$('f'))return;
   if(!auto&&v.need.z&&v.line.length&&pick<0)return say('Bitte zuerst einen Platz im Zeitstrahl antippen.');
   const val=i=>$(i)?$(i).value:'';
-  if(send({type:'guess',t:val('gt'),a:val('ga'),p:pick,y:parseInt(val('gy'),10)||null,dbl}))say('');
+  if(send({type:'guess',t:val('gt'),a:val('ga'),p:pick,y:parseInt(val('gy'),10)||null}))say('');
 }
 function form(v){
   const n=v.need,wt=n.t||n.e,wa=n.a||n.e,L=v.line;let z='';
   const slot=(k,l)=>'<button type="button" class="slot" aria-pressed="false" data-k="'+k+'">'+l+'</button>';
   if(n.z)z=L.length?'<h2>Wann kam der Song raus?</h2>'+slot(0,'vor '+L[0].y)+L.map((x,i)=>card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)).join(''):'<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
-  return '<form id="f">'+(v.joker?'<div class="jok">'+(v.canHint?'<button type="button" class="sec" id="jh">💡 Tipp</button>':'')+(v.canDbl?'<button type="button" class="sec" id="jd" aria-pressed="false">🎲 Doppelt</button>':'')+'</div><p class="mut mid" id="jt"></p>':'')+
+  return '<form id="f">'+
     (wt?'<input id="gt" placeholder="Titel" aria-label="Titel" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Interpret" aria-label="Interpret" autocomplete="off">':'')+z+
-    (v.joker||v.mode==='points'?'<input id="gy" '+(v.mode==='points'?'placeholder="Erscheinungsjahr, z. B. 1985" aria-label="Erscheinungsjahr"':'placeholder="Bonus: genaues Jahr? (freiwillig)" aria-label="Bonus: genaues Jahr"')+' inputmode="numeric" maxlength="4" autocomplete="off">':'')+'<button>Antwort abgeben</button></form>';
-}
-function jokers(){
-  if(!$('jt'))return;const v=view;
-  if(v.jok<1&&dbl)dbl=false;
-  if($('jh'))$('jh').disabled=v.jok<1||!!v.hint||(dbl&&v.jok<2);
-  if($('jd')){$('jd').disabled=v.jok<1;$('jd').classList.toggle('on',dbl);$('jd').setAttribute('aria-pressed',dbl)}
-  $('jt').textContent=dbl?v.mode==='points'?'Doppelte Punkte. Ist gar nichts richtig: 100 Punkte weg.':'Richtig: eine Karte extra. Falsch: eine Karte weg.':'Du hast '+v.jok+' Joker 🃏';
+    (v.mode==='points'?'<input id="gy" placeholder="Erscheinungsjahr, z. B. 1985" aria-label="Erscheinungsjahr" inputmode="numeric" maxlength="4" autocomplete="off">':'')+'<button>Antwort abgeben</button></form>';
 }
 function result(p,v){
   const r=p.res,g=p.guess,n=v.need,wt=n.t||n.e,wa=n.a||n.e;let s='<b class="name">'+p.av+' '+esc(p.name)+'</b> ';
@@ -879,13 +868,13 @@ function result(p,v){
     s='<span class="pts">'+(r?(r.pts>0?'+':'')+r.pts:'0')+'</span>'+s;
     if(g)s+='<div class="mut">'+esc(g.t||'–')+' · '+esc(g.a||'–')+' · '+(g.y||'kein Jahr')+'</div>';else s+='<div class="mut">keine Antwort</div>';
     if(r){s+=mark(r.t,'Titel')+' '+mark(r.a,'Interpret')+' '+mark(r.yp>0,'Jahr'+(r.yp?' ('+r.yp+')':''));
-      const x=[r.t&&r.a&&r.yp===100&&'🌟 alles richtig +50',r.fast&&'⚡ am schnellsten',r.dbl&&'🎲 doppelt gesetzt',r.jg&&'🃏 +'+r.jg+' Joker'].filter(Boolean);if(x.length)s+='<div class="mut">'+x.join(' · ')+'</div>'}
+      const x=[r.t&&r.a&&r.yp===100&&'🌟 alles richtig +50',r.fast&&'⚡ am schnellsten'].filter(Boolean);if(x.length)s+='<div class="mut">'+x.join(' · ')+'</div>'}
     const b=(k,l)=>'<button class="sec" data-f="'+k+'" data-p="'+esc(p.id)+'">'+l+(r&&r[k]?' abziehen':' werten')+'</button>';
     return '<div class="card">'+s+(isHost?'<div class="two">'+b('t','Titel')+b('a','Interpret')+'</div>':'')+'</div>';
   }
-  s+=r?(r.win?'<span class="ok">'+(r.got>1?'bekommt '+r.got+' Karten':'bekommt die Karte')+'</span>':'<span class="no">'+(r.lost?'verliert eine Karte':'keine Karte')+'</span>'):'<span class="mut">keine Antwort</span>';
-  if(g)s+='<div class="mut">'+[wt&&esc(g.t||'–'),wa&&esc(g.a||'–'),g.y&&'Jahr '+g.y].filter(Boolean).join(' · ')+'</div>'+[wt&&mark(r.t,'Titel'),wa&&mark(r.a,'Interpret'),n.z&&mark(r.y,'Zeitstrahl')].filter(Boolean).join(' ');
-  if(r){const x=[r.fast&&'⚡ am schnellsten',r.dbl&&'🎲 doppelt gesetzt',r.year&&'🎯 genaues Jahr',r.jg&&'🃏 +'+r.jg+' Joker'].filter(Boolean);if(x.length)s+='<div class="mut">'+x.join(' · ')+'</div>'}
+  s+=r?(r.win?'<span class="ok">'+(r.got>1?'bekommt '+r.got+' Karten':'bekommt die Karte')+'</span>':'<span class="no">'+'keine Karte'+'</span>'):'<span class="mut">keine Antwort</span>';
+  if(g)s+='<div class="mut">'+[wt&&esc(g.t||'–'),wa&&esc(g.a||'–')].filter(Boolean).join(' · ')+'</div>'+[wt&&mark(r.t,'Titel'),wa&&mark(r.a,'Interpret'),n.z&&mark(r.y,'Zeitstrahl')].filter(Boolean).join(' ');
+  if(r){const x=[r.fast&&'⚡ am schnellsten'].filter(Boolean);if(x.length)s+='<div class="mut">'+x.join(' · ')+'</div>'}
   return '<div class="card">'+s+(isHost?'<button class="sec" data-o="'+esc(p.id)+'">'+(r&&r.win?'Karte wegnehmen':'Trotzdem werten')+'</button>':'')+'</div>';
 }
 function render(){
@@ -905,18 +894,14 @@ function render(){
   $('stage').className=v.special||'';
   $('badge').innerHTML=v.special?'<div class="badge">'+(v.special==='gold'?P?'✨ Goldrunde: Alle Punkte zählen doppelt':'✨ Goldrunde: Wer richtig liegt, bekommt eine Karte extra':'⚡ Blitzrunde: nur '+BLITZ+' Sekunden zu hören')+'</div>':'';
   $('label').textContent=v.song?v.song.y:'?';
-  $('hint').textContent=v.phase==='guess'&&!v.mine&&v.hint||'';
   const key=v.phase+v.round+(v.mine?'d':''),fresh=key!==mainKey;mainKey=key;if(fresh&&!v.mine||fresh&&v.phase==='reveal')scrollTo(0,0);
   if(fresh&&v.phase!=='reveal'){
-    pick=-1;dbl=false;if(!v.mine)sentFor=-1;say('');
+    pick=-1;if(!v.mine)sentFor=-1;say('');
     $('main').innerHTML=v.phase==='guess'?(v.mine?'<div class="card mid">Abgegeben. Warte auf die anderen …</div>':form(v)):'';
     const slots=[...document.querySelectorAll('.slot')];
     slots.forEach(b=>b.onclick=()=>{pick=+b.dataset.k;slots.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
     if($('f'))$('f').onsubmit=e=>{e.preventDefault();submit()};
-    if($('jh'))$('jh').onclick=()=>send({type:'hint'});
-    if($('jd'))$('jd').onclick=()=>{dbl=!dbl;jokers()};
   }
-  jokers();
   if(v.phase==='reveal'){
     const N=fresh?' new':'';
     $('main').innerHTML=(v.winners?'<div class="card big'+N+'">🏆 '+v.winners.map(esc).join(' & ')+'</div>':'')+
@@ -934,14 +919,14 @@ function render(){
     $('ctrl').innerHTML=h;
     if($('go'))$('go').onclick=newRound;
     if($('rv'))$('rv').onclick=()=>{const w=Object.entries(G.players).filter(([k])=>!G.guesses[k]).map(([,p])=>p.name);if(!w.length||confirm('Noch nicht abgegeben: '+w.join(', ')+'. Trotzdem auflösen?'))reveal()};
-    if($('skip'))$('skip').onclick=()=>{if(confirm('Song für alle überspringen? Eingesetzte Joker gibt es zurück.')){for(const id in G.players){const p=G.players[id];p.jok=Math.min(JMAX,p.jok+(G.hints[id]?1:0)+(G.guesses[id]&&G.guesses[id].dbl?1:0))}if(G.mode==='points')G.skips++;newRound()}};
-    if($('rs'))$('rs').onclick=()=>{for(const p of Object.values(G.players))Object.assign(p,{line:[],pts:0,jok:2,streak:0,st:fresh0()});G.round=0;G.skips=0;newRound()};
+    if($('skip'))$('skip').onclick=()=>{if(confirm('Song für alle überspringen?')){if(G.mode==='points')G.skips++;newRound()}};
+    if($('rs'))$('rs').onclick=()=>{for(const p of Object.values(G.players))Object.assign(p,{line:[],start:0,pts:0,streak:0,st:fresh0()});G.round=0;G.skips=0;newRound()};
   }
   $('line').innerHTML=v.line.length?v.line.map(card).join(''):'<p class="mut">Noch keine Karte.</p>';
   $('line').hidden=$('lineh').hidden=lobby||P||v.phase==='guess'&&!v.mine&&v.need.z&&v.line.length>0;
   const top=Math.max(...v.players.map(p=>p.n));
   $('score').innerHTML=[...v.players].sort((x,y)=>y.n-x.n).map(p=>'<div class="card pl"><span class="av'+(p.on?'':' off')+'">'+p.av+'</span><span class="name">'+(top&&p.n===top?'👑 ':'')+esc(p.name)+
-    '<br><span class="mut">'+[!p.on?'📵 nicht verbunden':v.phase==='guess'?(p.done?'✅ fertig':'⏳ überlegt'):'',p.streak>1?'🔥 '+p.streak+' in Folge':'',v.joker?'🃏 '+p.jok:''].filter(Boolean).join(' · ')+'</span></span><span><span class="n">'+p.n+'</span> <span class="mut">'+(P?p.n===1?'Punkt':'Punkte':'/ '+v.goal)+'</span></span>'+
+    '<br><span class="mut">'+[!p.on?'📵 nicht verbunden':v.phase==='guess'?(p.done?'✅ fertig':'⏳ überlegt'):'',p.streak>1?'🔥 '+p.streak+' in Folge':''].filter(Boolean).join(' · ')+'</span></span><span><span class="n">'+p.n+'</span> <span class="mut">'+(P?p.n===1?'Punkt':'Punkte':'/ '+v.goal)+'</span></span>'+
     (isHost&&p.id!==myId?'<button class="sec kick" data-x="'+esc(p.id)+'" aria-label="'+esc(p.name)+' entfernen">✕</button>':'<span></span>')+'<span class="bar"><i style="width:'+Math.min(100,p.n/(P?top||1:v.goal)*100)+'%"></i></span></div>').join('');
   document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const p=G.players[b.dataset.x];if(p&&confirm(p.name+' aus dem Raum entfernen? Die Karten sind dann weg.'))kick(b.dataset.x)});
   tick();
@@ -984,7 +969,6 @@ function missing(list){
   if(!list.length)return false;
   alert('Es fehlt noch:\n• '+list.map(x=>x[0]).join('\n• '));
   const el=$(list[0][1]);el.focus();el.scrollIntoView({block:'center'});return true}
-for(const k of ['hint','dbl'])$('o-'+k).onchange=()=>{$('nojok').hidden=$('o-hint').checked||$('o-dbl').checked};
 const noName=()=>$('name').value.trim()?[]:[['Dein Name','name']];
 const goalOk=i=>{const n=Number($(i).value);return Number.isInteger(n)&&n>=1&&n<=50};
 const noPeer=()=>!window.Peer&&(say('Verbindungsbibliothek nicht geladen. Internet prüfen und neu laden.'),true);
@@ -1000,7 +984,7 @@ if(location.search)history.replaceState(null,'',location.pathname+location.hash)
 const invited=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():'';
 if(invited){tab('join');$('code').value=invited}
 /* neue Version? Dann Button zeigen */
-const VERSION=26;
+const VERSION=27;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())}}).catch(()=>{})}
 update();setInterval(update,30000);
