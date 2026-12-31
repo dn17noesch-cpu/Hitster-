@@ -131,7 +131,7 @@ kbd{font:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:6px;
   <fieldset><legend>So gibt es Punkte</legend>
     <div class="rule">Titel richtig<b>100</b></div><div class="rule">Interpret richtig<b>100</b></div>
     <div class="rule">Jahr genau<b>100</b></div><div class="rule">1 Jahr daneben<b>75</b></div><div class="rule">2–3 Jahre daneben<b>50</b></div><div class="rule">4–5 Jahre daneben<b>25</b></div>
-    <div class="rule">Kategorie Filme: Film richtig<b>200</b></div>
+    <div class="rule">Filme und Serien: Film oder Serie richtig<b>200</b></div>
     <div class="rule">Alles genau richtig<b>+50 extra</b></div>
   </fieldset>
   </div>
@@ -184,7 +184,7 @@ kbd{font:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:6px;
 <div id="react" hidden role="group" aria-label="Reaktion senden"></div>
 <button type="button" class="sec" id="install" hidden>⬇️ Als App installieren</button>
 <p class="mut mid"><a href="./" id="home" style="color:var(--mint)">So funktioniert das Spiel</a></p>
-<p class="mut mid" style="font-size:.75rem">Version 30</p>
+<p class="mut mid" style="font-size:.75rem">Version 31</p>
 <audio id="audio" preload="auto"></audio>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -776,7 +776,106 @@ const SONGS=[
 {"i":"Main Title","a":"John Powell","y":2002,"h":"129719f749a54a8f900b87230ba480d6da80881f","k":["Filme"],"f":["Die Bourne Identität","The Bourne Identity","Bourne Identity","Jason Bourne","Bourne"]},
 {"i":"Mission: Impossible Theme","a":"London Television Orchestra","y":1996,"h":"a91fc29e140525993afbb1f29ed9f8e9045e6ae4","k":["Filme"],"f":["Mission: Impossible"]},
 {"i":"Eye of the Tiger","a":"Survivor","y":1982,"h":"a25804a7e4201e835716a92445f8d9b78002e22c","k":["Filme"],"f":["Rocky III","Rocky 3","Rocky","Rocky III Das Auge des Tigers"]},
-{"i":"Welcome to Jurassic World","a":"Michael Giacchino","y":2015,"h":"220adbf3b47327ae18bb71f1dee58ff55f96d3f3","k":["Filme"],"f":["Jurassic World"]}
+{"i":"Welcome to Jurassic World","a":"Michael Giacchino","y":2015,"h":"220adbf3b47327ae18bb71f1dee58ff55f96d3f3","k":["Filme"],"f":["Jurassic World"]},
+{"i":"Main Title (Game of Thrones)","a":"Ramin Djawadi","y":2011,"h":"011fc8d6ddefd0db22cb463ebcd458be1b2777ca","k":["Serien"],"f":["Game of Thrones","Game of Thrones Das Lied von Eis und Feuer","Das Lied von Eis und Feuer","GoT"],"s":1},
+{"i":"Dexter: Main Title","a":"Dominik Hauser","y":2006,"h":"857cd65ec03b0924f265616d4a0d4a96c424ba3e","k":["Serien"],"f":["Dexter"],"s":1},
+{"i":"Breaking Bad Main Title Theme (Extended)","a":"Dave Porter","y":2008,"h":"fa0a1b149140d32d639e6d04d797992a545926bc","k":["Serien"],"f":["Breaking Bad"],"s":1},
+{"i":"I'll Be There for You","a":"The Rembrandts","y":1994,"h":"f5af199ecbfb6d21aa5d2943b5d70b339ba42d1a","k":["Serien"],"f":["Friends"],"s":1},
+{"i":"Big Bang Theory Theme","a":"Barenaked Ladies","y":2007,"h":"8b57c23eb8b8bb71aff2e4550efdbee262f1cfb4","k":["Serien"],"f":["The Big Bang Theory","Big Bang Theory"],"s":1},
+{"i":"SpongeBob SquarePants Theme Song","a":"SpongeBob SquarePants","y":1999,"h":"92f044ffe605e566e3b53dd843dd51c0c024d13d","k":["Serien"],"f":["SpongeBob Schwammkopf","SpongeBob","SpongeBob SquarePants"],"s":1},
+{"i":"Stranger Things Theme","a":"Luke Million","y":2016,"h":"ab4c9047550084a7d0e745951634b659a9321d94","k":["Serien"],"f":["Stranger Things"],"s":1},
+{"i":"Fringe Theme","a":"TV Tunesters","y":2008,"h":"f35407d06a2405de612f2554673e6de8f13510ac","k":["Serien"],"f":["Fringe","Fringe Grenzfälle des FBI"],"s":1},
+{"i":"Prologue","a":"Pedro Bromfman","y":2015,"h":"8d7af28e0ba8b80e4744bc7866d0a9abeb276a80","k":["Serien"],"f":["Narcos"],"s":1},
+{"i":"The Walking Dead Theme","a":"Retrospectre","y":2010,"h":"3d27d240b28b8b79b620fbf888700e77cfa9e813","k":["Serien"],"f":["The Walking Dead","Walking Dead"],"s":1},
+{"i":"The Addams Family Theme","a":"Retrospectre","y":1964,"h":"1643e45d4e3af34a45f59491d65ddaf60f61f0d8","k":["Serien"],"f":["Die Addams Family","Addams Family","The Addams Family"],"s":1},
+{"i":"The X-Files Theme","a":"Retrospectre","y":1993,"h":"2b961dfc56e76d42d3786e08f80e611ccb9a47e5","k":["Serien"],"f":["Akte X","The X-Files","X-Files","Akte X Die unheimlichen Fälle des FBI"],"s":1},
+{"i":"The Twillight Zone","a":"Burgon, Philharmonia Orchestra","y":1959,"h":"4b268fb5c8c3e1f518bd57b0831de38d1d491cfe","k":["Serien"],"f":["The Twilight Zone","Twilight Zone","Unwahrscheinliche Geschichten","Geschichten die nicht zu erklären sind"],"s":1},
+{"i":"The Twilight Zone Theme","a":"Retrospectre","y":1959,"h":"13b7df51ff5145bb537a0250e45f17b7b2b31583","k":["Serien"],"f":["The Twilight Zone","Twilight Zone","Unwahrscheinliche Geschichten","Geschichten die nicht zu erklären sind"],"s":1},
+{"i":"Peaky Blinders","a":"TV Themes","y":2013,"h":"82849441e4cd0c1031dad161f1c5c180f50a9db3","k":["Serien"],"f":["Peaky Blinders","Peaky Blinders Gangs of Birmingham"],"s":1},
+{"i":"Misfits","a":"TV Themes","y":2009,"h":"7eea6c522084c0e00a9fcd5043f04e67d49b5783","k":["Serien"],"f":["Misfits"],"s":1},
+{"i":"American Horror Story","a":"TV Themes","y":2011,"h":"5012889e2871f825d252234944878f532a5604c1","k":["Serien"],"f":["American Horror Story"],"s":1},
+{"i":"Sense-8","a":"TV Themes","y":2015,"h":"9d1fa03769de4a58c61509faf3196a1aed2f05cb","k":["Serien"],"f":["Sense8","Sense 8"],"s":1},
+{"i":"Opening Titles","a":"David Arnold, Michael Price","y":2010,"h":"77d1eb1b8d2b7227a75ce41ce3ebee0cab541d6a","k":["Serien"],"f":["Sherlock","Sherlock Holmes"],"s":1},
+{"i":"The Pink Panther Theme","a":"Henry Mancini","y":1969,"h":"24e9ca8fa736c6f514d4b7037e54c24bbd1a1bd4","k":["Serien"],"f":["Der rosarote Panther","Pink Panther","The Pink Panther","Rosarote Panther","Paulchen Panther"],"s":1},
+{"i":"House of Cards Main Title Theme","a":"TV Series Unlimited","y":2013,"h":"a86067f51ded4674c592871ac53c22cc95d5af61","k":["Serien"],"f":["House of Cards"],"s":1},
+{"i":"Agents of S.H.I.E.L.D.","a":"Bear McCreary","y":2013,"h":"5f41f0d88ed112e2ea69a72a82aed1b90c5b5df6","k":["Serien"],"f":["Agents of S.H.I.E.L.D.","Agents of SHIELD","Marvel's Agents of SHIELD","Marvels Agents of SHIELD"],"s":1},
+{"i":"Wonder Woman","a":"TV Themes","y":1975,"h":"92aac9623632cb18ace27eb2580521961430f99d","k":["Serien"],"f":["Wonder Woman"],"s":1},
+{"i":"Luke Cage Main Theme","a":"Geek Music","y":2016,"h":"4dacf192d760ea023f8f34fe3f6038749929cfb0","k":["Serien"],"f":["Luke Cage","Marvel's Luke Cage"],"s":1},
+{"i":"Jessica Jones Main Theme","a":"Geek Music","y":2015,"h":"a1d357bb76ffc2da0f01039daba36b5f02e4c390","k":["Serien"],"f":["Jessica Jones","Marvel's Jessica Jones"],"s":1},
+{"i":"Oliver Queen Suite","a":"Blake Neely","y":2012,"h":"bbf34f4c83c27da913334df6bca27af3576bf18a","k":["Serien"],"f":["Arrow"],"s":1},
+{"i":"Setting Up the Lair","a":"Blake Neely","y":2012,"h":"277fbced99a0d01393414643ba1e1a5fcdb32712","k":["Serien"],"f":["Arrow"],"s":1},
+{"i":"Iron Fist Main Titles","a":"Nstens1117","y":2017,"h":"68650897e9401b917191d35b54077255450438c2","k":["Serien"],"f":["Iron Fist","Marvel's Iron Fist"],"s":1},
+{"i":"Stranger Things","a":"Kyle Dixon & Michael Stein","y":2016,"h":"24563bf418e677d92f8f5293e22875eb178b5b33","k":["Serien"],"f":["Stranger Things"],"s":1},
+{"i":"Main Title Theme – Westworld","a":"Ramin Djawadi","y":2016,"h":"6cf594e44944e4b8e8e4e3ae09f1d0c985f85274","k":["Serien"],"f":["Westworld"],"s":1},
+{"i":"The Game is On","a":"David Arnold, Michael Price","y":2010,"h":"4e798d8f1cc772408baf626f682348b3d4caf57b","k":["Serien"],"f":["Sherlock","Sherlock Holmes"],"s":1},
+{"i":"The Defenders Main Theme","a":"Geek Music","y":2017,"h":"ea7f7eef9d75ea703283fdadf5bf7111c1bec5ea","k":["Serien"],"f":["The Defenders","Defenders","Marvel's The Defenders"],"s":1},
+{"i":"The Fastest Man Alive","a":"Blake Neely","y":2014,"h":"ead2a2fe2b68291974a5f22c8f02e6699355d817","k":["Serien"],"f":["The Flash","Flash"],"s":1},
+{"i":"Doctor Who Theme - TV Version","a":"Murray Gold","y":2005,"h":"d566bafeb5690a8c13cf91e9c0c3f773fdba61ba","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"I Am The Doctor","a":"Murray Gold","y":2005,"h":"426d12f7b510331d75fc66acea207ff474fe8652","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"The Batman Theme","a":"Danny Elfman","y":1989,"h":"89937f514761c5724161b0e0e4e0648e514cab9f","k":["Serien"],"f":["Batman (Film)","Batman"],"s":1},
+{"i":"The Majestic Tale (Of A Madman In A Box)","a":"Murray Gold","y":2005,"h":"32d792ca677966dd5c7686979eab83d38121d135","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"This Is Gallifrey: Our Childhood. Our Home","a":"Murray Gold","y":2005,"h":"d492cb40dce55e5cca3a400d4314679b8bcd6f90","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"Torchwood Theme","a":"BBC National Orchestra of Wales","y":2006,"h":"5136bd5adff3b44764564cb716c2079741e8f19b","k":["Serien"],"f":["Torchwood"],"s":1},
+{"i":"Star Trek Main Theme","a":"The Hollywood Strings","y":2013,"h":"91d1e74cee4bed81e9c9c8cdf8840c9a1661f765","k":["Serien"],"f":["Star Trek Into Darkness (Film)","Star Trek Into Darkness","Star Trek","Into Darkness"],"s":1},
+{"i":"Star Trek: Voyager","a":"The City of Prague Philharmonic Orchestra","y":1995,"h":"3303fafb3e4dafccf063452203850c4cd45d323a","k":["Serien"],"f":["Star Trek: Raumschiff Voyager","Star Trek Voyager","Raumschiff Voyager","Voyager","Star Trek"],"s":1},
+{"i":"Star Trek","a":"The Royal Philharmonic Concert Orchestra","y":1966,"h":"c017b8c86890a7f1c1ec06bd79bccddf4fcdf349","k":["Serien"],"f":["Raumschiff Enterprise","Star Trek","Enterprise","Star Trek Raumschiff Enterprise","Star Trek The Original Series"],"s":1},
+{"i":"The Simpsons Treehouse of Horror (Halloween Special Theme)","a":"Retrospectre","y":1989,"h":"7c26f0cb72d13692c749954488debd6b25f6fd46","k":["Serien"],"f":["Die Simpsons","The Simpsons","Simpsons"],"s":1},
+{"i":"Carry on Wayward Son","a":"Kansas","y":2005,"h":"189d19a38bab3a4ee0e6401f77903e3696bb522e","k":["Serien"],"f":["Supernatural"],"s":1},
+{"i":"Vale Decem","a":"Murray Gold","y":2005,"h":"dc4d226229d8dbc3d43a2d6565ad9d69e0e44a0f","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"The Benny Hill Show","a":"Charlie's Angels","y":1955,"h":"c5b632c7896edb33409460f3de3ae8ce179de4c4","k":["Serien"],"f":["The Benny Hill Show","Benny Hill Show","Benny Hill","Die Benny Hill Show"],"s":1},
+{"i":"We're All In This Together","a":"ProSound Karaoke Band","y":2006,"h":"c62409dc68fc248ff81092cc68f3b90d060c2eb6","k":["Serien"],"f":["High School Musical (Film)","High School Musical","HSM"],"s":1},
+{"i":"Baywatch","a":"Daniel Caine Orchestra","y":1989,"h":"cf8c948bdb2c68dab937fcb48a581a9beff25e05","k":["Serien"],"f":["Baywatch","Baywatch Die Rettungsschwimmer von Malibu","Die Rettungsschwimmer von Malibu"],"s":1},
+{"i":"Doctor Kildare","a":"Philharmonia Orchestra","y":1961,"h":"219aebab86a47036ad2155c924925470c86d74e7","k":["Serien"],"f":["Dr. Kildare","Doctor Kildare","Doktor Kildare"],"s":1},
+{"i":"Twin Peaks","a":"The City of Prague Philharmonic Orchestra","y":1990,"h":"58f057f573cce6047b691a4364dca34dd6c627b3","k":["Serien"],"f":["Twin Peaks"],"s":1},
+{"i":"The OC (California)","a":"TV Themes","y":2003,"h":"ade7323138237b43d390de50a2dbf27b861fc392","k":["Serien"],"f":["O.C., California","OC California","The O.C.","OC","The OC California"],"s":1},
+{"i":"Pretty Little Liars","a":"TV Themes","y":2010,"h":"d6d592a924d681ce105cdc376d25bdf5a5b5f982","k":["Serien"],"f":["Pretty Little Liars"],"s":1},
+{"i":"Teen Wolf Main Title","a":"Dino Meneghin","y":2011,"h":"c83002a9ce805b2d13e39e066be809939539404a","k":["Serien"],"f":["Teen Wolf"],"s":1},
+{"i":"Xena: The Warrior Princess","a":"Daniel Caine Orchestra","y":1995,"h":"65b3757c4cff773fbeb57ca31d5a5a9c76610987","k":["Serien"],"f":["Xena – Die Kriegerprinzessin","Xena","Xena Die Kriegerprinzessin","Xena Warrior Princess"],"s":1},
+{"i":"Scooby Doo","a":"TV Themes","y":1969,"h":"8c980bcafe089c4d0f2914878f799a37a6c8a972","k":["Serien"],"f":["Scooby-Doo","Scooby Doo","Scooby Doo Wo bist du","Scooby Doo Where Are You"],"s":1},
+{"i":"Sons Of Anarchy (Main Title)","a":"TV Themes","y":2008,"h":"9a207cee7b9dd2f715ef767509f58ad7294c18fe","k":["Serien"],"f":["Sons of Anarchy"],"s":1},
+{"i":"The Office","a":"TV Themes","y":2005,"h":"41b07bc02a671e2cae2d2135a97b6f860f8675c0","k":["Serien"],"f":["The Office","Das Büro","The Office US"],"s":1},
+{"i":"Hawaii 5 O","a":"TV Themes","y":1968,"h":"6dc36cd9919b075ab7db0d00386a7c93ce8b3ed5","k":["Serien"],"f":["Hawaii Fünf-Null","Hawaii Five-O","Hawaii Five-0","Hawaii 5-0","Hawaii 5 0","Hawaii 50","Hawaii Five O","Hawaii 5 O","Hawaii Fünf Null"],"s":1},
+{"i":"Legends Of Tomorrow Main Theme","a":"Geek Music","y":2016,"h":"51ed90850458f34cd79c0eb86dad2cfcd6ab0922","k":["Serien"],"f":["Legends of Tomorrow","DC's Legends of Tomorrow"],"s":1},
+{"i":"Marvel Studios 2016 Fanfare","a":"Geek Music","y":2016,"h":"2f6978dd016818c2749b9a89992b32bcdc6fbb9f","k":["Serien"],"f":["Marvel Studios (Fanfare)","Marvel","Marvel Studios","MCU","Marvel Cinematic Universe"],"s":1},
+{"i":"The Punisher Main Title","a":"Tyler Bates, Baltic House Orchestra","y":2017,"h":"9e129ece4640cdff4ddebac02ba6620db4176ca5","k":["Serien"],"f":["The Punisher","Punisher","Marvel's The Punisher"],"s":1},
+{"i":"Prison Break Main Theme","a":"Geek Music","y":2005,"h":"8642389b71818632cdad995588d2d12bcc90de98","k":["Serien"],"f":["Prison Break"],"s":1},
+{"i":"The Tudors","a":"L'Orchestra Cinematique","y":2007,"h":"776e5150501ce53a5158e5ee6eeeb0ae60124b69","k":["Serien"],"f":["Die Tudors","The Tudors","Tudors"],"s":1},
+{"i":"Demimonde","a":"Vasaria Project","y":2014,"h":"ae89c38f2fb52805e0e9d070100431df37a43e37","k":["Serien"],"f":["Penny Dreadful"],"s":1},
+{"i":"Main Title Theme (Extended Version)","a":"Blake Neely","y":2008,"h":"8833bcb7cbb0b5a21a0248cf8ad6445e5e74c5fe","k":["Serien"],"f":["The Mentalist","Mentalist"],"s":1},
+{"i":"Bones Main Theme","a":"TV Sounds Unlimited","y":2005,"h":"aa78a6f1dbe43e1f4ebc57e71f917329847d0a2a","k":["Serien"],"f":["Bones – Die Knochenjägerin","Bones","Bones Die Knochenjägerin","Die Knochenjägerin"],"s":1},
+{"i":"Bemidji, MN (Fargo Series Main Theme)","a":"Jeff Russo, Adam Klemens, Fargo Television Orchestra","y":2014,"h":"a3daa464ebe290ab5deb17ccd349055a846cb27c","k":["Serien"],"f":["Fargo"],"s":1},
+{"i":"24 Main Theme","a":"Geek Music","y":2001,"h":"b8bec502d3c887cff72daea63943e3ce53f1ff37","k":["Serien"],"f":["24","24 Twenty Four","Twenty Four","Vierundzwanzig"],"s":1},
+{"i":"Person of Interest","a":"The TV Theme Players","y":2011,"h":"607f90e43f294e220cc26707deec30836cdfaff6","k":["Serien"],"f":["Person of Interest"],"s":1},
+{"i":"Thomas the Tank Engine","a":"TV Trax","y":1984,"h":"159f634436e982eb3b8b00ad06486d70e8bb8e03","k":["Serien"],"f":["Thomas, die kleine Lokomotive","Thomas die kleine Lokomotive","Thomas und seine Freunde","Thomas the Tank Engine","Thomas & Friends","Thomas and Friends"],"s":1},
+{"i":"Brooklyn Nine Nine - Main Theme","a":"Geek Music","y":2013,"h":"787a41879891560c30e0e03570c54bd02f657d26","k":["Serien"],"f":["Brooklyn Nine-Nine","Brooklyn Nine Nine","Brooklyn 99","B99"],"s":1},
+{"i":"Hawaii 5-0","a":"The Royal Philharmonic Concert Orchestra","y":1968,"h":"7d1149c1c6ef9c832352b203f538bc3941650118","k":["Serien"],"f":["Hawaii Fünf-Null","Hawaii Five-O","Hawaii Five-0","Hawaii 5-0","Hawaii 5 0","Hawaii 50","Hawaii Five O","Hawaii 5 O","Hawaii Fünf Null"],"s":1},
+{"i":"The Fresh Prince of Bel-Air","a":"DJ Jazzy Jeff & The Fresh Prince","y":1990,"h":"8cae2d933f2664a0fb5743cc9b19a4894c7c947e","k":["Serien"],"f":["Der Prinz von Bel-Air","Prinz von Bel Air","Der Prinz von Bel Air","The Fresh Prince of Bel-Air","Fresh Prince of Bel Air","Fresh Prince"],"s":1},
+{"i":"Phineas and Ferb","a":"TV Themes","y":2007,"h":"180263e17e308ac8c3cfa01cb8cdc3b26d1fe29a","k":["Serien"],"f":["Phineas und Ferb","Phineas and Ferb","Phineas & Ferb"],"s":1},
+{"i":"The Simpsons","a":"TV Themes","y":1989,"h":"8b90671cd421d6b69687f0f9b9bd19c26e3129c6","k":["Serien"],"f":["Die Simpsons","The Simpsons","Simpsons"],"s":1},
+{"i":"Dora The Explorer Theme","a":"Dora The Explorer","y":2000,"h":"335dc6106d1c66955a3b314e0f9e576a1fd1c743","k":["Serien"],"f":["Dora","Dora the Explorer"],"s":1},
+{"i":"Pokémon-Thema (Komm schnapp sie dir)","a":"Anime Allstars","y":1997,"h":"8c238da107eebc04b767ad90f4e61cfaea4e9a1c","k":["Serien"],"f":["Pokémon","Pokemon"],"s":1},
+{"i":"Leb deinen Traum (Digimon) (feat. Frank Schindel)","a":"Anime Allstars, Frank Schindel","y":1999,"h":"061434653f05d683e51c7a1a2e954023cd843c2e","k":["Serien"],"f":["Digimon","Digimon Adventure"],"s":1},
+{"i":"Du wirst unbesiegbar sein (Dragonball Z)","a":"Anime Allstars, Fred Röttcher","y":1989,"h":"2c38b9ccfebbf66b2c03c06f9643545b38e422ed","k":["Serien"],"f":["Dragon Ball Z","Dragonball Z","Dragonball","Dragon Ball","DBZ"],"s":1},
+{"i":"Cha-La Head Cha-La (Dragonball Z)","a":"Anime Allstars, Fred Röttcher","y":1989,"h":"3e22f28d9d618b8df75d4293f57dd62c4869bc84","k":["Serien"],"f":["Dragon Ball Z","Dragonball Z","Dragonball","Dragon Ball","DBZ"],"s":1},
+{"i":"Gummibärenbande","a":"Die Sternenkinder","y":1985,"h":"817386d044b447c8c172a14370567ce3a5bf1395","k":["Serien"],"f":["Gummibärenbande","Die Gummibärenbande","Gummibären","Disneys Gummibärenbande","Gummi Bears"],"s":1},
+{"i":"Die Biene Maja","a":"Karel Gott","y":1975,"h":"fe3a6f0936c0b12e491acdecdd27e3f131623eab","k":["Serien"],"f":["Die Biene Maja","Biene Maja"],"s":1},
+{"i":"Boss of Me (Theme from Malcolm in the Middle)","a":"TV Stars","y":2000,"h":"d5a628cd1647be1580efc0260638777e87efc6bd","k":["Serien"],"f":["Malcolm mittendrin","Malcolm in the Middle","Malcolm"],"s":1},
+{"i":"Little Boxes","a":"Malvina Reynolds","y":2005,"h":"17b570652fbcbdd18f53ec7823e3f6f502d5b46d","k":["Serien"],"f":["Weeds","Weeds Kleine Deals unter Nachbarn"],"s":1},
+{"i":"Hey Beautiful (How I Met Your Mother Theme)","a":"Hey Beautiful","y":2005,"h":"605ba10289ae2a6a2cc6ecaaeee2cf69fe3ca4fc","k":["Serien"],"f":["How I Met Your Mother","HIMYM"],"s":1},
+{"i":"Superman","a":"Lazlo Bane","y":2001,"h":"5d8c38e13b7ffb35f7eed8ac42d33d9ccf1f8941","k":["Serien"],"f":["Scrubs","Scrubs Die Anfänger"],"s":1},
+{"i":"Der Tatortreiniger - Der offizielle Titelsong","a":"Carsten Erobique Meyer","y":2011,"h":"c2a4f37de8033d7f188fec3ef8b8fbafdb59dd7b","k":["Serien"],"f":["Der Tatortreiniger","Tatortreiniger"],"s":1},
+{"i":"The Crown Main Title","a":"Hans Zimmer","y":2016,"h":"4c3c49d4f9970d99b8d2a33a2656d439cc9bc2a2","k":["Serien"],"f":["The Crown"],"s":1},
+{"i":"Orphan Black","a":"TV Themes","y":2013,"h":"736ca524e9eb8869f1bc7fe5724451dd6b8e6156","k":["Serien"],"f":["Orphan Black"],"s":1},
+{"i":"Da Vinci's Demons Main Title Theme","a":"Bear McCreary","y":2013,"h":"19b9b792de6581d3f4754939ec051d4d42e49b11","k":["Serien"],"f":["Da Vinci's Demons","Da Vincis Demons"],"s":1},
+{"i":"The Borgias","a":"TV Studio Project","y":2011,"h":"095a84824603e873ec0f745e89b98a4c61899dcd","k":["Serien"],"f":["Die Borgias","The Borgias","Borgias","Borgia"],"s":1},
+{"i":"Naruto Main Theme","a":"Manga Star","y":2002,"h":"ebff3f6711890e638a629541990646c631ae6d8a","k":["Serien"],"f":["Naruto"],"s":1},
+{"i":"Stargate Sg-1: Main Title","a":"Original Soundtrack","y":1997,"h":"a3e026617647ddd448164947ca0e49acd080e809","k":["Serien"],"f":["Stargate SG-1","Stargate","Stargate Kommando SG-1"],"s":1},
+{"i":"Doctor Who Theme (Series 8)","a":"Murray Gold","y":2005,"h":"537b84298084bb8fd818f5912c144a27d057204c","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"Doctor Who Theme - Album Version","a":"Murray Gold","y":2005,"h":"7d37e38d072dbaa9add4f71b044c988311a655c8","k":["Serien"],"f":["Doctor Who (seit 2005)","Doctor Who","Dr. Who","Dr Who"],"s":1},
+{"i":"The Simpsons","a":"Gogglebox","y":1989,"h":"b711f3fafb225808af0a5f029d3a6d121315a0a6","k":["Serien"],"f":["Die Simpsons","The Simpsons","Simpsons"],"s":1},
+{"i":"Futurama Theme [Orchestrated]","a":"The Marcus Hedges Trend Orchestra","y":1999,"h":"ffdede7a3b1b00bcd588c0089dc1edf71301ef6f","k":["Serien"],"f":["Futurama"],"s":1},
+{"i":"Jeopardy! Main Theme","a":"Geek Music","y":1964,"h":"99087dc8e28ed63718538e8243d51b3cbc8161e5","k":["Serien"],"f":["Jeopardy!","Jeopardy"],"s":1},
+{"i":"Seinfeld Theme","a":"Jonathan Wolff","y":1989,"h":"6657f8280fae019a8d2bdb84d792781410a047a2","k":["Serien"],"f":["Seinfeld"],"s":1}
 ];
 const CATS=[...new Set(SONGS.flatMap(s=>s.k))];
 const $=id=>document.getElementById(id);
@@ -803,13 +902,15 @@ function judge(g,s,line,need){const t=titleOk(g.t,s.i),a=artistOk(g.a,s.a),k=g.p
   return{t,a,y,win:(!need.t||t)&&(!need.a||a)&&(!need.e||t||a)&&y}}
 
 
-/* Filmrunde: Songs mit f = Filmnamen (der erste wird angezeigt); y ist dann das Jahr des Films */
-const FILM='Filme';
+/* Film- und Serienrunde: Songs mit f = Namen des Films oder der Serie (der erste wird angezeigt), s = Serie; y ist dann das Jahr des Films oder der ersten Folge */
+const KIND={film:{k:'Filme',n:'Film',i:'🎬',r:'Filmrunde: Aus welchem Film ist das?',q:'Aus welchem Film?',w:'Wann kam der Film raus?',y:'Erscheinungsjahr des Films',c:'Hier erratet ihr den Film und sein Jahr',l:'Bei Filmen: Film'},
+  serie:{k:'Serien',n:'Serie',i:'📺',r:'Serienrunde: Aus welcher Serie ist das?',q:'Aus welcher Serie?',w:'Wann lief die Serie zum ersten Mal?',y:'Startjahr der Serie',c:'Hier erratet ihr die Serie und ihr Startjahr',l:'Bei Serien: Serie'}};
+const KINDS=Object.keys(KIND),kindOf=s=>s.s?'serie':'film',kindCat=c=>KINDS.find(k=>KIND[k].k===c),gameKinds=()=>KINDS.filter(k=>G.cats.includes(KIND[k].k));
 const isFilm=()=>G.cur!=null&&!!SONGS[G.cur].f;
-const needNow=()=>G.phase!=='lobby'&&isFilm()?{t:true,z:G.mode==='cards',f:true}:G.need;
+const needNow=()=>G.phase!=='lobby'&&isFilm()?{t:true,z:G.mode==='cards',f:kindOf(SONGS[G.cur])}:G.need;
 const check=(g,s,line,N)=>s.f?judge({...g,t:'',a:''},s,line,{z:N.z}).y?filmR(g,s,true):filmR(g,s,false):judge(g,s,line,N);
 const filmR=(g,s,y)=>{const t=s.f.some(x=>titleOk(g.t,x));return{t,a:false,y,win:t&&y}};
-const shown=x=>x.f?{i:'🎬 '+x.f[0],a:x.i,y:x.y}:{i:x.i,a:x.a,y:x.y};
+const shown=x=>x.f?{i:KIND[kindOf(x)].i+' '+x.f[0],a:x.i,y:x.y}:{i:x.i,a:x.a,y:x.y};
 /* ---------- Gastgeber ---------- */
 const offAt={},lastReact={};
 const fresh0=()=>({t:0,a:0,z:0,w:0,fast:0,best:0,year:0});
@@ -817,7 +918,7 @@ const newPlayer=(name,av)=>({name,av,line:[],start:0,pts:0,streak:0,st:fresh0()}
 /* Startkarte: damit schon der erste Song einsortiert werden kann; zählt nicht zum Ziel */
 const won=p=>p.line.length-(p.start||0);
 function deal(p){
-  if(G.mode!=='cards'||!(G.need.z||G.cats.includes(FILM))||p.line.length)return;
+  if(G.mode!=='cards'||!(G.need.z||gameKinds().length)||p.line.length)return;
   const all=pool(),f=all.filter(i=>!G.used.includes(i)),x=rnd(f.length?f:all);
   p.line=[x];p.start=1;if(!G.used.includes(x))G.used.push(x);
 }
@@ -906,9 +1007,9 @@ function awards(){
 }
 function viewFor(id){
   const open=G.phase==='reveal',s=G.cur!=null?SONGS[G.cur]:null,me=G.players[id]||newPlayer('','');
-  return{mode:G.mode,no:songNo(),phase:G.phase,need:needNow(),films:G.cats.includes(FILM),round:G.round,goal:G.goal,special:G.special,timer:G.opt.timer,left:G.phase==='guess'&&G.endAt?Math.max(0,G.endAt-Date.now()):null,
+  return{mode:G.mode,no:songNo(),phase:G.phase,need:needNow(),kinds:gameKinds(),round:G.round,goal:G.goal,special:G.special,timer:G.opt.timer,left:G.phase==='guess'&&G.endAt?Math.max(0,G.endAt-Date.now()):null,
     winners:open?G.winners:null,awards:open&&G.winners?awards():null,on:document.body.classList.contains('playing'),
-    hash:id===myId&&s&&G.phase!=='lobby'?s.h:null,song:open?{i:s.i,a:s.a,y:s.y,film:s.f?s.f[0]:null}:null,
+    hash:id===myId&&s&&G.phase!=='lobby'?s.h:null,song:open?{i:s.i,a:s.a,y:s.y,film:s.f?s.f[0]:null,kind:s.f?kindOf(s):null}:null,
     mine:!!G.guesses[id],
     line:sorted(me.line).map(shown),
     players:Object.entries(G.players).map(([k,p])=>({id:k,name:p.name,av:p.av,n:G.mode==='points'?p.pts:won(p),streak:p.streak,on:online(k),done:!!G.guesses[k],res:open&&G.results[k]?{...G.results[k],got:G.results[k].got.length}:null,guess:open?G.guesses[k]||null:null}))};
@@ -997,7 +1098,7 @@ function send(d){d.round=view.round;if(isHost)handle(myId,d);else if(conn&&conn.
 /* ---------- Anzeige ---------- */
 const myName=()=>$('name').value.trim().slice(0,20)||store.get('name')||'Spieler';
 const say=t=>$('msg').textContent=t;
-const needText=n=>[n.t&&(n.f?'Film':'Titel'),n.a&&'Interpret',n.e&&'Titel oder Interpret',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
+const needText=n=>[n.t&&(n.f?KIND[n.f].n:'Titel'),n.a&&'Interpret',n.e&&'Titel oder Interpret',n.z&&'Platz im Zeitstrahl'].filter(Boolean).join(' + ');
 function show(){$('install').hidden=$('home').hidden=$('start').hidden=true;$('game').hidden=false}
 const mark=(v,l)=>'<span class="'+(v?'ok':'no')+'">'+(v?'✓':'✗')+' '+l+'</span>';
 const DEC=['#ff9fbd','#d6c7ff','#8ee8cf','#ffe27a','#9fd0ff','#ffb38a'];
@@ -1033,23 +1134,23 @@ function submit(auto){
 function form(v){
   const n=v.need,wt=n.t||n.e,wa=n.a||n.e,L=v.line;let z='';
   const slot=(k,l)=>'<button type="button" class="slot" aria-pressed="false" data-k="'+k+'">'+l+'</button>';
-  if(n.z)z=L.length?'<h2>Wann kam der '+(n.f?'Film':'Song')+' raus?</h2>'+slot(0,'vor '+L[0].y)+L.map((x,i)=>card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)).join(''):'<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
+  if(n.z)z=L.length?'<h2>'+(n.f?KIND[n.f].w:'Wann kam der Song raus?')+'</h2>'+slot(0,'vor '+L[0].y)+L.map((x,i)=>card(x)+slot(i+1,i+1<L.length?(x.y===L[i+1].y?'auch '+x.y:'zwischen '+x.y+' und '+L[i+1].y):'nach '+x.y)).join(''):'<p class="mut">Deine erste Karte: kein Einsortieren nötig.</p>';
   return '<form id="f">'+
-    (wt?'<input id="gt" placeholder="'+(n.f?'Aus welchem Film?" aria-label="Film':'Titel" aria-label="Titel')+'" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Interpret" aria-label="Interpret" autocomplete="off">':'')+z+
-    (v.mode==='points'?'<input id="gy" placeholder="'+(n.f?'Erscheinungsjahr des Films':'Erscheinungsjahr, z. B. 1985')+'" aria-label="Erscheinungsjahr" inputmode="numeric" maxlength="4" autocomplete="off">':'')+'<button>Antwort abgeben</button></form>';
+    (wt?'<input id="gt" placeholder="'+(n.f?KIND[n.f].q+'" aria-label="'+KIND[n.f].n:'Titel" aria-label="Titel')+'" autocomplete="off">':'')+(wa?'<input id="ga" placeholder="Interpret" aria-label="Interpret" autocomplete="off">':'')+z+
+    (v.mode==='points'?'<input id="gy" placeholder="'+(n.f?KIND[n.f].y:'Erscheinungsjahr, z. B. 1985')+'" aria-label="Erscheinungsjahr" inputmode="numeric" maxlength="4" autocomplete="off">':'')+'<button>Antwort abgeben</button></form>';
 }
 function result(p,v){
   const r=p.res,g=p.guess,n=v.need,wt=n.t||n.e,wa=n.a||n.e;let s='<b class="name">'+p.av+' '+esc(p.name)+'</b> ';
   if(v.mode==='points'){
     s='<span class="pts">'+(r?(r.pts>0?'+':'')+r.pts:'0')+'</span>'+s;
     if(g)s+='<div class="mut">'+esc(g.t||'–')+(n.f?'':' · '+esc(g.a||'–'))+' · '+(g.y||'kein Jahr')+'</div>';else s+='<div class="mut">keine Antwort</div>';
-    if(r){s+=mark(r.t,n.f?'Film':'Titel')+' '+(n.f?'':mark(r.a,'Interpret')+' ')+mark(r.yp>0,'Jahr'+(r.yp?' ('+r.yp+')':''));
+    if(r){s+=mark(r.t,n.f?KIND[n.f].n:'Titel')+' '+(n.f?'':mark(r.a,'Interpret')+' ')+mark(r.yp>0,'Jahr'+(r.yp?' ('+r.yp+')':''));
       const x=[r.t&&(r.a||n.f)&&r.yp===100&&'🌟 alles richtig +50',r.fast&&'⚡ am schnellsten'].filter(Boolean);if(x.length)s+='<div class="mut">'+x.join(' · ')+'</div>'}
     const b=(k,l)=>'<button class="sec" data-f="'+k+'" data-p="'+esc(p.id)+'">'+l+(r&&r[k]?' abziehen':' werten')+'</button>';
-    return '<div class="card">'+s+(isHost?'<div class="two">'+b('t',n.f?'Film':'Titel')+(n.f?'':b('a','Interpret'))+'</div>':'')+'</div>';
+    return '<div class="card">'+s+(isHost?'<div class="two">'+b('t',n.f?KIND[n.f].n:'Titel')+(n.f?'':b('a','Interpret'))+'</div>':'')+'</div>';
   }
   s+=r?(r.win?'<span class="ok">'+(r.got>1?'bekommt '+r.got+' Karten':'bekommt die Karte')+'</span>':'<span class="no">'+'keine Karte'+'</span>'):'<span class="mut">keine Antwort</span>';
-  if(g)s+='<div class="mut">'+[wt&&esc(g.t||'–'),wa&&esc(g.a||'–')].filter(Boolean).join(' · ')+'</div>'+[wt&&mark(r.t,n.f?'Film':'Titel'),wa&&mark(r.a,'Interpret'),n.z&&mark(r.y,'Zeitstrahl')].filter(Boolean).join(' ');
+  if(g)s+='<div class="mut">'+[wt&&esc(g.t||'–'),wa&&esc(g.a||'–')].filter(Boolean).join(' · ')+'</div>'+[wt&&mark(r.t,n.f?KIND[n.f].n:'Titel'),wa&&mark(r.a,'Interpret'),n.z&&mark(r.y,'Zeitstrahl')].filter(Boolean).join(' ');
   if(r){const x=[r.fast&&'⚡ am schnellsten'].filter(Boolean);if(x.length)s+='<div class="mut">'+x.join(' · ')+'</div>'}
   return '<div class="card">'+s+(isHost?'<button class="sec" data-o="'+esc(p.id)+'">'+(r&&r.win?'Karte wegnehmen':'Trotzdem werten')+'</button>':'')+'</div>';
 }
@@ -1060,7 +1161,7 @@ function render(){
     if(lobby){
       h='<p class="mut mid">Scannen oder Raumcode eingeben:</p><div id="qr"></div><button type="button" class="code" id="copy" aria-label="Link und Raumcode kopieren">'+esc(code)+'</button><p class="mut mid" id="copied" role="status">Antippen, um Link und Code zu kopieren</p>';
     }else h='<p class="mut mid">Raum '+esc(code)+(P?' · Song '+v.no+' von '+v.goal:' · Runde '+v.round+' · Ziel '+v.goal+' Karten')+'</p>';
-    $('head').innerHTML=h+'<p class="mut mid">'+(P?(lobby?'💯 Punktemodus, '+v.goal+(v.goal===1?' Song':' Songs')+'<br>':'')+(v.need.f?'Film 200':'Titel 100 · Interpret 100')+' · Jahr bis 100 · alles +50':needText(v.need)?'Für eine Karte: '+needText(v.need):'')+(lobby&&v.films?'<br>🎬 Bei Filmen: Film + '+(P?'Jahr':'Platz im Zeitstrahl'):'')+'</p>';
+    $('head').innerHTML=h+'<p class="mut mid">'+(P?(lobby?'💯 Punktemodus, '+v.goal+(v.goal===1?' Song':' Songs')+'<br>':'')+(v.need.f?KIND[v.need.f].n+' 200':'Titel 100 · Interpret 100')+' · Jahr bis 100 · alles +50':needText(v.need)?'Für eine Karte: '+needText(v.need):'')+(lobby?v.kinds.map(k=>'<br>'+KIND[k].i+' '+KIND[k].l+' + '+(P?'Jahr':'Platz im Zeitstrahl')).join(''):'')+'</p>';
     if(lobby){$('copy').onclick=copyInvite;try{const q=qrcode(0,'M');q.addData(link());q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$('qr').hidden=true}}
   }
   party(v.phase==='reveal'&&!!v.winners);
@@ -1068,7 +1169,7 @@ function render(){
   if((au.dataset.src||'')!==src){au.pause();au.dataset.src=src;if(src)au.src=src}
   $('play').hidden=$('volbox').hidden=!src;$('keys').hidden=!isHost||lobby;$('game').classList.toggle('lobby',lobby);$('stage').hidden=lobby;$('react').hidden=false;
   $('stage').className=v.special||'';
-  $('badge').innerHTML=(v.need.f&&v.phase==='guess'?'<div class="badge film">🎬 Filmrunde: Aus welchem Film ist das?</div>':'')+(v.special?'<div class="badge">'+(v.special==='gold'?P?'✨ Goldrunde: Alle Punkte zählen doppelt':'✨ Goldrunde: Wer richtig liegt, bekommt eine Karte extra':'⚡ Blitzrunde: nur '+BLITZ+' Sekunden zu hören')+'</div>':'');
+  $('badge').innerHTML=(v.need.f&&v.phase==='guess'?'<div class="badge film">'+KIND[v.need.f].i+' '+KIND[v.need.f].r+'</div>':'')+(v.special?'<div class="badge">'+(v.special==='gold'?P?'✨ Goldrunde: Alle Punkte zählen doppelt':'✨ Goldrunde: Wer richtig liegt, bekommt eine Karte extra':'⚡ Blitzrunde: nur '+BLITZ+' Sekunden zu hören')+'</div>':'');
   $('label').textContent=v.song?v.song.y:'?';
   const key=v.phase+v.round+(v.mine?'d':''),fresh=key!==mainKey;mainKey=key;if(fresh&&!v.mine||fresh&&v.phase==='reveal')scrollTo(0,0);
   if(fresh&&v.phase!=='reveal'){
@@ -1082,7 +1183,7 @@ function render(){
     const N=fresh?' new':'';
     $('main').innerHTML=(v.winners?'<div class="card big'+N+'">🏆 '+v.winners.map(esc).join(' & ')+'</div>':'')+
       (v.awards&&v.awards.length?'<h2>Auszeichnungen</h2><div class="aw">'+v.awards.map(a=>'<div class="card">'+a.e+' <span class="mut">'+a.l+'</span><b class="name">'+esc(a.who)+'</b><span class="mut">'+a.v+'</span></div>').join('')+'</div>':'')+
-      '<div class="card mid'+N+'"><div class="big">'+v.song.y+'</div>'+(v.song.film?'<b>🎬 '+esc(v.song.film)+'</b><br><span class="mut">'+esc(v.song.i)+' – '+esc(v.song.a)+'</span>':'<b>'+esc(v.song.i)+'</b><br>'+esc(v.song.a))+'</div>'+v.players.map(p=>result(p,v)).join('');
+      '<div class="card mid'+N+'"><div class="big">'+v.song.y+'</div>'+(v.song.film?'<b>'+KIND[v.song.kind].i+' '+esc(v.song.film)+'</b><br><span class="mut">'+esc(v.song.i)+' – '+esc(v.song.a)+'</span>':'<b>'+esc(v.song.i)+'</b><br>'+esc(v.song.a))+'</div>'+v.players.map(p=>result(p,v)).join('');
     document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>override(b.dataset.o));
     document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>fix(b.dataset.p,b.dataset.f));
     if(fresh&&navigator.vibrate)navigator.vibrate(60);
@@ -1148,11 +1249,11 @@ for(const e of REACTS){const b=document.createElement('button');b.type='button';
 let mode='cards';
 for(const m of ['cards','points'])$('m-'+m).onclick=()=>{mode=m;for(const x of ['cards','points']){$('m-'+x).setAttribute('aria-pressed',x===m);$('set-'+x).hidden=x!==m}};
 const picked=()=>Object.fromEntries(['t','a','e','z'].map(k=>[k,$('need-'+k).checked]));
-const onlyFilm=()=>{const c=pickedCats();return c.length===1&&c[0]===FILM};
+const onlyFilm=()=>{const c=pickedCats();return c.length>0&&c.every(kindCat)};
 const needOk=()=>onlyFilm()||Object.values(picked()).some(Boolean);
 function checkNeed(){$('needhint').hidden=needOk();$('namehint').hidden=!!$('name').value.trim()}
 $('name').oninput=checkNeed;
-for(const k of CATS){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=k;c.onchange=checkNeed;const t=document.createElement('span');t.textContent=k+' ('+SONGS.filter(s=>s.k.includes(k)).length+')';if(k===FILM){const m=document.createElement('small');m.textContent='Hier erratet ihr den Film und sein Jahr';t.append(m)}l.append(c,t);$('cats').append(l)}
+for(const k of CATS){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=k;c.onchange=checkNeed;const t=document.createElement('span');t.textContent=k+' ('+SONGS.filter(s=>s.k.includes(k)).length+')';if(kindCat(k)){const m=document.createElement('small');m.textContent=KIND[kindCat(k)].c;t.append(m)}l.append(c,t);$('cats').append(l)}
 const pickedCats=()=>[...$('cats').querySelectorAll('input:checked')].map(c=>c.value);
 for(const k of ['t','a','e','z']){$('need-'+k).checked=false;$('need-'+k).onchange=()=>{
   if($('need-'+k).checked){if(k==='e'){$('need-t').checked=$('need-a').checked=false}else if(k!=='z')$('need-e').checked=false}checkNeed()}}
@@ -1175,7 +1276,7 @@ if(location.search)history.replaceState(null,'',location.pathname+location.hash)
 const invited=/^#[A-Z0-9]{5}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():'';
 if(invited){tab('join');$('code').value=invited}
 /* neue Version? Dann Button zeigen */
-const VERSION=30;
+const VERSION=31;
 function update(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{const n=parseInt(t,10);
   if(n>VERSION){$('update').hidden=false;$('update').onclick=()=>fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())}}).catch(()=>{})}
 update();setInterval(update,30000);
